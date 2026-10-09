@@ -87,4 +87,5 @@ class U_NET(nn.Module):
         d3 = self.dec3(b, sk3)  # 8f -> 4f + 4f -> 4f
         d2 = self.dec2(d3, sk2) # 4f -> 2f + 2f -> 2f
         d1 = self.dec1(d2, sk1) # 2f -> f + f -> f
+        
         return self.head(d1)
