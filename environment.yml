@@ -2,9 +2,13 @@ name: DL
 channels:
   - conda-forge
   - bioconda
+  - pytorch
+  - nvidia
 dependencies:
   - keras
   - pytorch
+  - pytorch-gpu
+  - pytorch-cuda
   - kagglehub
   - numpy
   - pandas
