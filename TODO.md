@@ -18,6 +18,7 @@ this is a list to remember and coordinate - put a note if ur working on somethin
   - [ ] normalization - when, why, implement
   - [ ] learning rate - experiment?
   - [ ] wtf does the batch size do and what should it be (8 right now)
+  - [ ] how many epochs to use?
 - [ ] Experimenting - follow the schema to test model improvements
   - [ ] data augmentation
   - [ ] training params
