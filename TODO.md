@@ -2,10 +2,12 @@
 this is a list to remember and coordinate - put a note if ur working on something and if/how it is done
 
 - [ ] Sanity checks/pre-processing
-  - [ ] image duplication
+  - [ ] image duplication see kaggle discussion
   - [ ] ...
-  - [ ] on kaggle it says some stuff about the masks having different encodings (P vs. L), should deal with that and make sure images and masks are read correctly, standardize color channels
+  - [x] on kaggle it says some stuff about the masks having different encodings (P vs. L), should deal with that and make sure images and masks are read correctly, standardize color channels
+    - [ ] fasc images are more fine grained...
   - [ ] some of the test images are not .tifs?
+    
   - [ ] if we want to follow the challenge we need to actually get the target metrics from the data and then add a regression head & edit the loss function 
 - [ ] Training
   - [x] get cuda to work
@@ -14,7 +16,7 @@ this is a list to remember and coordinate - put a note if ur working on somethin
   - [ ] memory optimization
   - [ ] loss function
     - [ ] does it work as intended?
-      - [ ] problem: validation loss always lower than train loss, that can't be right
+    - [ ] BCE loss or BCE with logits???
     - [ ] look at class imbalance further
     - [ ] regression head to get angle thickness etc metrics? needs more stuff added to loss - multitask loss
   - [x] get training loop to work - baseline!!!!!!!
@@ -22,11 +24,13 @@ this is a list to remember and coordinate - put a note if ur working on somethin
   - [x] batch normalization - is being done in UNet architecture, but should we experiment?
   - [ ] normalization - when, why, implement
   - [ ] learning rate - experiment?
+    - [ ] scheduling
   - [ ] wtf does the batch size do and what should it be (8 right now)
   - [ ] how many epochs to use?
 - [ ] Experimenting - follow the schema to test model improvements
   - [ ] data augmentation
   - [ ] training params
+  - [ ] GAP layers and shit??
   - [ ] attention
   - [ ] dense connections
   - [ ] regularization

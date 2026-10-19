@@ -88,5 +88,4 @@ class U_NET(nn.Module):
         d2 = self.dec2(d3, sk2) # 4f -> 2f + 2f -> 2f
         d1 = self.dec1(d2, sk1) # 2f -> f + f -> f
         
-        return sigmoid(self.head(d1))
-        
+        return self.head(d1)
