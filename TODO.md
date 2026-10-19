@@ -1,9 +1,12 @@
 ## DLVR TODO list
 this is a list to remember and coordinate - put a note if ur working on something and if/how it is done
 
-- [ ] Sanity checks
+- [ ] Sanity checks/pre-processing
   - [ ] image duplication
   - [ ] ...
+  - [ ] on kaggle it says some stuff about the masks having different encodings (P vs. L), should deal with that and make sure images and masks are read correctly, standardize color channels
+  - [ ] some of the test images are not .tifs?
+  - [ ] if we want to follow the challenge we need to actually get the target metrics from the data and then add a regression head & edit the loss function 
 - [ ] Training
   - [x] get cuda to work
     - [ ] are we transferring everything to GPU? (model yes, but all tensors?)
@@ -12,6 +15,8 @@ this is a list to remember and coordinate - put a note if ur working on somethin
   - [ ] loss function
     - [ ] does it work as intended?
       - [ ] problem: validation loss always lower than train loss, that can't be right
+    - [ ] look at class imbalance further
+    - [ ] regression head to get angle thickness etc metrics? needs more stuff added to loss - multitask loss
   - [x] get training loop to work - baseline!!!!!!!
   - [ ] weight initialization - how to do it, should we experiment?
   - [x] batch normalization - is being done in UNet architecture, but should we experiment?
@@ -43,6 +48,11 @@ this is a list to remember and coordinate - put a note if ur working on somethin
 ### for the report/notes on what we're doing
 - [ ] introduction
   - [ ] problem explanation
+  - [ ] muscle structure background and example on ultrasound image
 - [ ] literature
 - [ ] methods
-  - [ ] 
+  - [ ] what is a unet and why is it cool
+  - [ ] loss function
+    - [ ] class imbalance
+    - [ ]  multitask loss
+

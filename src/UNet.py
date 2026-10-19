@@ -1,6 +1,6 @@
 import torch
 import torch.nn as nn
-from torch.nn.functional import relu
+from torch.nn.functional import relu, sigmoid
 from torch.utils.data import Dataset, DataLoader
 import cv2
 
@@ -88,4 +88,5 @@ class U_NET(nn.Module):
         d2 = self.dec2(d3, sk2) # 4f -> 2f + 2f -> 2f
         d1 = self.dec1(d2, sk1) # 2f -> f + f -> f
         
-        return self.head(d1)
+        return sigmoid(self.head(d1))
+        
