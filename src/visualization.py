@@ -4,6 +4,8 @@ import os
 import numpy as np
 import matplotlib.pyplot as plt
 
+import torch
+
 
 
 def plot_overlay(img_path, msk_path):
@@ -70,3 +72,39 @@ def visualize_dataset_or_something(loader, n_samples):
         img, msk = loader.dataset.__getitem__(i)
         axs[i][0].imshow(img, cmap="gray")
         axs[i][1].imshow(msk, cmap="gray")
+
+
+
+def plot_loss(history, model, loader, idx=0):
+
+    model.eval()
+    with torch.no_grad():
+        image, mask = loader.dataset[idx]
+        output = model(image)
+
+        fig, axes = plt.subplots(2, 3, figsize=(10, 4))
+
+        gs = axes[1, :].get_gridspec()
+        # remove the underlying Axes
+        for ax in axes[1, 0:2]:
+            ax.remove()
+        axbig = fig.add_subplot(gs[1, 0:2])
+
+        axes[0][0].imshow(image, cmap="gray")
+        axes[0][0].set_title("original image")
+        axes[0][1].imshow((output), cmap="gray")
+        axes[0][1].set_title("prediction")
+        axes[0][2].imshow(mask, cmap="gray")
+        axes[0][2].set_title("original mask")
+
+        axbig.plot(history["train_loss"], label="train")
+        axbig.plot(history["val_loss"], label="validation")
+        axbig.set_xlabel("Epoch")
+        axbig.set_ylabel("Loss")
+        axbig.legend()
+        axbig.set_title("Loss curves")
+
+        fig.tight_layout()
+        fig.show()
+
+

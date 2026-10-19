@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 import torch
 from torch.utils.data import Dataset, DataLoader, random_split
 import cv2
+from torchvision import transforms
 
 
 def get_images(path):
@@ -34,6 +35,7 @@ class cool_dataset_class(Dataset):
     def __len__(self):
         return len(self.img_paths)
 
+
     def __getitem__(self, idx): # needed to iterate
         # load image and mask and convert to grayscale
         img = Image.open(self.img_paths[idx]).convert("L")
@@ -43,8 +45,15 @@ class cool_dataset_class(Dataset):
         img = cv2.resize(np.asarray(img), self.img_size) #/ 255.0
         msk = (cv2.resize(np.asarray(msk), self.img_size) > 127) # set to 0s and 1s based on threshold
 
+        # normalize
+        mean=[0.485, 0.456, 0.406],
+        std=[0.229, 0.224, 0.225]
+        img = (img-mean)/std
+
         return torch.from_numpy(img).float().unsqueeze(0), \
             torch.from_numpy(msk).float().unsqueeze(0)
+
+
 
     def showitem(self, idx):
         img, msk = self.__getitem__(idx)
