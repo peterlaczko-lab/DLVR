@@ -48,7 +48,7 @@ class cool_dataset_class(Dataset):
         # normalize
         mean=[0.485, 0.456, 0.406],
         std=[0.229, 0.224, 0.225]
-        img = (img-mean)/std
+        #img = (img-mean)/std # doesn't work, expects 3 channels
 
         return torch.from_numpy(img).float().unsqueeze(0), \
             torch.from_numpy(msk).float().unsqueeze(0)

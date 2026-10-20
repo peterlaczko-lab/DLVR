@@ -21,9 +21,9 @@ class super_cool_loss_combo(nn.Module):
         # expects TENSOR inputs of size B x C x W x H
         
         # binary cross entropy
-        #bceloss = nn.BCEWithLogitsLoss() # with LOGITS so without sigmoid
-        bceloss = nn.BCELoss()
-        bce = bceloss(torch.sigmoid(pred), target)
+        bceloss = nn.BCEWithLogitsLoss() # with LOGITS so without sigmoid
+        #bceloss = nn.BCELoss()
+        bce = bceloss(pred, target)
 
         # dice
         dice = self.diceloss(pred, target)

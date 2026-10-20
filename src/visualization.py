@@ -75,36 +75,44 @@ def visualize_dataset_or_something(loader, n_samples):
 
 
 
-def plot_loss(history, model, loader, idx=0):
-
+def plot_loss(history, model, device, loader, idx=0):
+    # broken rn
     model.eval()
+    model.to(device)
     with torch.no_grad():
-        image, mask = loader.dataset[idx]
-        output = model(image)
+        for images, masks in loader:
+            images, masks = images.to(device), masks.to(device)
+            outputs = model(images)
+            #loss = loss_fn(outputs, masks)
+            # copy back to cpu so we can visulize
+            outputs = outputs.cpu()
+            masks = masks.cpu()
+            images = images.cpu()
 
-        fig, axes = plt.subplots(2, 3, figsize=(10, 4))
+            fig, axes = plt.subplots(2, 3, figsize=(10, 4))
 
-        gs = axes[1, :].get_gridspec()
-        # remove the underlying Axes
-        for ax in axes[1, 0:2]:
-            ax.remove()
-        axbig = fig.add_subplot(gs[1, 0:2])
+            gs = axes[1, :].get_gridspec()
+            # remove the underlying Axes
+            for ax in axes[1, 0:2]:
+                ax.remove()
+            axbig = fig.add_subplot(gs[1, 0:2])
 
-        axes[0][0].imshow(image, cmap="gray")
-        axes[0][0].set_title("original image")
-        axes[0][1].imshow((output), cmap="gray")
-        axes[0][1].set_title("prediction")
-        axes[0][2].imshow(mask, cmap="gray")
-        axes[0][2].set_title("original mask")
+            axes[0][0].imshow(image, cmap="gray")
+            axes[0][0].set_title("original image")
+            axes[0][1].imshow((output), cmap="gray")
+            axes[0][1].set_title("prediction")
+            axes[0][2].imshow(mask, cmap="gray")
+            axes[0][2].set_title("original mask")
 
-        axbig.plot(history["train_loss"], label="train")
-        axbig.plot(history["val_loss"], label="validation")
-        axbig.set_xlabel("Epoch")
-        axbig.set_ylabel("Loss")
-        axbig.legend()
-        axbig.set_title("Loss curves")
+            axbig.plot(history["train_loss"], label="train")
+            axbig.plot(history["val_loss"], label="validation")
+            axbig.set_xlabel("Epoch")
+            axbig.set_ylabel("Loss")
+            axbig.legend()
+            axbig.set_title("Loss curves")
 
-        fig.tight_layout()
-        fig.show()
+            fig.tight_layout()
+            fig.show()
+            break
 
 
