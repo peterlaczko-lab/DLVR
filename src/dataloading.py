@@ -46,7 +46,7 @@ class cool_dataset_class(Dataset):
         msk = (cv2.resize(np.asarray(msk), self.img_size) > 127) # set to 0s and 1s based on threshold
 
         # normalize
-        mean=[0.485, 0.456, 0.406],
+        mean=[0.485, 0.456, 0.406]
         std=[0.229, 0.224, 0.225]
         #img = (img-mean)/std # doesn't work, expects 3 channels
 

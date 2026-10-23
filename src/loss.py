@@ -12,7 +12,7 @@ class super_cool_loss_combo(nn.Module):
 
         # DICE loss/IoU
         intersection = torch.sum(torch.mul(pred, target), dim=(2,3)) # sum over height and width
-        union = pred.sum(dim=(2, 3)) + target.sum(dim=(2, 3))
+        union = pow(pred, 2).sum(dim=(2, 3)) + target.sum(dim=(2, 3))
         dice = 1 - (2*intersection + e)/(union + e)
 
         return dice.mean()
@@ -22,11 +22,10 @@ class super_cool_loss_combo(nn.Module):
         
         # binary cross entropy
         bceloss = nn.BCEWithLogitsLoss() # with LOGITS so without sigmoid
-        #bceloss = nn.BCELoss()
         bce = bceloss(pred, target)
 
         # dice
-        dice = self.diceloss(pred, target)
+        dice = self.diceloss(torch.sigmoid(pred), target)
 
         # could add weight to these 
         # could implement loss functions for matching physical params if we get them
