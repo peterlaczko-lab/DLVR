@@ -53,7 +53,7 @@ class DecoderBlock(nn.Module):
 
         
         
-class U_NET(nn.Module):
+class UNet(nn.Module):
     def __init__(self, in_channels, out_channels, n_filters=64):
         super().__init__()
 
@@ -63,15 +63,17 @@ class U_NET(nn.Module):
         self.enc1 = EncoderBlock(in_channels=in_channels, out_channels=f)
         self.enc2 = EncoderBlock(in_channels=f, out_channels=2*f)
         self.enc3 = EncoderBlock(in_channels=2*f, out_channels=4*f)
+        self.enc4 = EncoderBlock(in_channels=4*f, out_channels=8*f)
 
-        self.bottleneck = ConvBlock(in_channels=4*f, out_channels=8*f)
+        self.bottleneck = ConvBlock(in_channels=8*f, out_channels=16*f)
 
+        self.dec4 = DecoderBlock(in_channels=16*f, skip_channels=f*8, out_channels=f*8)
         self.dec3 = DecoderBlock(in_channels=8*f, skip_channels=f*4, out_channels=f*4)
         self.dec2 = DecoderBlock(in_channels=4*f, skip_channels=f*2, out_channels=f*2)
         self.dec1 = DecoderBlock(in_channels=2*f, skip_channels=f, out_channels=f)
 
-        self.head = nn.Conv2d(f, out_channels, kernel_size=1)
-
+        self.outconv = nn.Conv2d(f, out_channels, kernel_size=1)
+        self.softmax = nn.Softmax(dim=1)
 
     def forward(self, x):
         # Encoder
@@ -79,13 +81,17 @@ class U_NET(nn.Module):
         sk1, e1 = self.enc1(x)  # in_ch -> f
         sk2, e2 = self.enc2(e1) # f -> 2f
         sk3, e3 = self.enc3(e2) # 2f -> 4f
+        sk4, e4 = self.enc4(e3) # 4f -> 8f
 
-        b  = self.bottleneck(e3) # 4f -> 8f
+        b  = self.bottleneck(e4) # 8f -> 16f
 
         # Decoder
         # takes prev layer, upsamples, then concats with skip layer and convolutes
-        d3 = self.dec3(b, sk3)  # 8f -> 4f + 4f -> 4f
+        d4 = self.dec4(b, sk4)  # 16f -> 8f + 8f -> 8f
+        d3 = self.dec3(d4, sk3) # 8f -> 4f + 4f -> 4f
         d2 = self.dec2(d3, sk2) # 4f -> 2f + 2f -> 2f
         d1 = self.dec1(d2, sk1) # 2f -> f + f -> f
+
+        head = self.outconv(d1)
         
-        return self.head(d1)
+        return self.softmax(head)
