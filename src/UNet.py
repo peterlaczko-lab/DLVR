@@ -74,6 +74,7 @@ class UNet(nn.Module):
 
         self.outconv = nn.Conv2d(f, out_channels, kernel_size=1)
         self.softmax = nn.Softmax(dim=1)
+        self.sigmoid = nn.Sigmoid()
 
     def forward(self, x):
         # Encoder
@@ -94,4 +95,4 @@ class UNet(nn.Module):
 
         head = self.outconv(d1)
         
-        return self.softmax(head)
+        return self.sigmoid(head)
