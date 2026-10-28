@@ -11,12 +11,12 @@ this is a list to remember and coordinate - put a note if ur working on somethin
   - [ ] if we want to follow the challenge we need to actually get the target metrics from the data and then add a regression head & edit the loss function 
 - [ ] Training
   - [x] get cuda to work
-    - [ ] are we transferring everything to GPU? (model yes, but all tensors?)
+    - [x] are we transferring everything to GPU? (model yes, but all tensors?)
   - [ ] is the loop supposed to train so slow?
   - [ ] memory optimization
   - [ ] loss function
     - [ ] does it work as intended?
-    - [ ] BCE loss or BCE with logits???
+    - [x] BCE loss or BCE with logits???
     - [ ] look at class imbalance further
     - [ ] regression head to get angle thickness etc metrics? needs more stuff added to loss - multitask loss
   - [x] get training loop to work - baseline!!!!!!!
@@ -25,7 +25,7 @@ this is a list to remember and coordinate - put a note if ur working on somethin
   - [ ] normalization - when, why, implement
   - [ ] learning rate - experiment?
     - [ ] scheduling
-  - [ ] wtf does the batch size do and what should it be (8 right now)
+  - [x] wtf does the batch size do and what should it be (8 right now)
   - [ ] how many epochs to use?
 - [ ] Experimenting - follow the schema to test model improvements
   - [ ] data augmentation
@@ -40,7 +40,7 @@ this is a list to remember and coordinate - put a note if ur working on somethin
 - [ ] Model Performance
   - [x] plot loss curve
   - [ ] ...
-  - [ ] how do we evaluate on the val set?? there are no masks included?
+  - [x] how do we evaluate on the val set?? there are no masks included?
   - [ ] we need to get the angles and shit from the final prediction
 - [ ] Organizational
   - [ ] sort into source folder/scripts 
