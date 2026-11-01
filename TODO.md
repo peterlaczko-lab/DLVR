@@ -12,22 +12,25 @@ this is a list to remember and coordinate - put a note if ur working on somethin
 - [ ] Training
   - [x] get cuda to work
     - [x] are we transferring everything to GPU? (model yes, but all tensors?)
-  - [ ] is the loop supposed to train so slow?
+  - [x] is the loop supposed to train so slow?
   - [ ] memory optimization
   - [ ] loss function
     - [ ] does it work as intended?
     - [x] BCE loss or BCE with logits???
     - [ ] look at class imbalance further
+    - [ ] replace dice with torchmetrics dice
     - [ ] regression head to get angle thickness etc metrics? needs more stuff added to loss - multitask loss
   - [x] get training loop to work - baseline!!!!!!!
   - [ ] weight initialization - how to do it, should we experiment?
   - [x] batch normalization - is being done in UNet architecture, but should we experiment?
   - [ ] normalization - when, why, implement
+    - [ ] have to get mean and sd over whole dataset, then use it to normalize in the dataloader (currently being done by image mean and sd but that's not correct)
   - [ ] learning rate - experiment?
     - [ ] scheduling
   - [x] wtf does the batch size do and what should it be (8 right now)
   - [ ] how many epochs to use?
 - [ ] Experimenting - follow the schema to test model improvements
+  - [ ] !!! set up experiment log (cool and robust) w/ 3 seeds etc. (see lab 6)
   - [ ] data augmentation
   - [ ] training params
   - [ ] GAP layers and shit??

@@ -11,6 +11,15 @@ import cv2
 from torchvision import transforms
 
 
+def get_mean_and_sd(img_paths):
+    values = np.concatenate(
+        [Image.open(img).getdata() for img in img_paths], 
+        axis=0
+    ) / 255.
+    return np.mean(values, axis=0), np.std(values, axis=0)
+
+
+
 def get_images(path):
     # returns sorted list of full image paths of .tifs in dir of given path
     # FIX: before, this always looked inside the apo folder (apo_img_path),
@@ -42,13 +51,19 @@ class cool_dataset_class(Dataset):
         msk = Image.open(self.msk_paths[idx]).convert("L")
 
         # resize to given size
-        img = cv2.resize(np.asarray(img), self.img_size) #/ 255.0
+        img = cv2.resize(np.asarray(img), self.img_size) / 255.0 # get vals betw. 0 and 1
         msk = (cv2.resize(np.asarray(msk), self.img_size) > 127) # set to 0s and 1s based on threshold
 
         # normalize
-        img = transforms.Normalize(img)
+        mean, std = img.mean(), img.std() 
+        # TODO: every image should be normed with the same mean and std, right?
 
-        return torch.from_numpy(img).float().unsqueeze(0), \
+        
+        norm = transforms.Normalize(mean=mean, std=std)
+        img = norm(torch.from_numpy(img).float().unsqueeze(0))
+
+
+        return img, \
             torch.from_numpy(msk).float().unsqueeze(0)
 
 

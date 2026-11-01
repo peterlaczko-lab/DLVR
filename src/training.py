@@ -1,0 +1,89 @@
+from src.loss import super_cool_loss_combo
+from src.dataloading import cool_dataset_class
+
+import torch
+from torch.utils.data import Dataset, DataLoader, random_split
+
+import sys
+import numpy as np
+import random
+
+def set_seed(seed):
+    '''Makes weight initialisation and batch order reproducible.'''
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+
+
+def train_test_split(img_paths, msk_paths, batchsize, val_fraction=0.1):
+    num_val = int(len(img_paths) * val_fraction)
+    num_train = len(img_paths) - num_val
+    train_set, val_set = random_split(
+        list(zip(img_paths, msk_paths)), [num_train, num_val], \
+            generator=torch.Generator().manual_seed(0))
+
+    tr_imgs, tr_msks = zip(*train_set)
+    vl_imgs, vl_msks = zip(*val_set)
+
+    train_loader = DataLoader(cool_dataset_class(tr_imgs, tr_msks), 
+                              batchsize, pin_memory=True, num_workers=0)
+    val_loader = DataLoader(cool_dataset_class(vl_imgs, vl_msks), 
+                            batchsize, pin_memory=True, num_workers=0)
+
+    return train_loader, val_loader
+
+
+def evaluate(model, loader):
+    '''Returns (average loss) of `model` on the data in `loader`.'''
+    device='cuda'
+    model.to(device)
+    loss_fc = super_cool_loss_combo()
+    model.eval()
+    total_loss, total = 0.0, 0
+    with torch.no_grad():
+        for images, masks in loader:
+            images, masks = images.to(device), masks.to(device)
+            outputs = model(images)
+            loss = loss_fc(outputs, masks)
+            total_loss += loss.item() * images.size(0)
+            total += images.size(0)
+    return total_loss / total
+
+
+
+def train_1_epoch(epoch, n_epochs, model, device, train_loader, val_loader):
+    loss_fc = super_cool_loss_combo()
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+
+    model.train() # set to training mode
+    running_loss, total = 0.0, 0
+
+    i = 0
+    for images, masks in train_loader: # for each batch
+        # progress bar
+        t = train_loader.__len__()
+        sys.stdout.write("\r epoch %-6s - [%-20s] %d%% " % (f"{epoch+1}/{n_epochs}", '='*int(20*(i+1)/t), int(100*((i+1)/t))))
+        sys.stdout.flush()
+    
+        images, masks = images.to(device), masks.to(device)
+    
+        optimizer.zero_grad()
+        outputs = model(images)
+        loss = loss_fc(outputs, masks)
+        loss.backward()
+        optimizer.step()
+    
+        running_loss += float(loss.item() * images.size(0))
+        total += int(images.size(0))
+        i += 1
+    
+    train_loss = running_loss / total
+    val_loss = evaluate(model, val_loader, device)
+
+    print(f"- train_loss: {train_loss:.4f} "
+          f"- val_loss: {val_loss:.4f}")
+
+    return train_loss, val_loss
+
+    
