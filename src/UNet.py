@@ -73,7 +73,7 @@ class UNet(nn.Module):
         self.dec1 = DecoderBlock(in_channels=2*f, skip_channels=f, out_channels=f)
 
         self.outconv = nn.Conv2d(f, out_channels, kernel_size=1)
-        self.softmax = nn.Softmax(dim=1)
+        #self.softmax = nn.Softmax(dim=1)
         self.sigmoid = nn.Sigmoid()
 
     def forward(self, x):
