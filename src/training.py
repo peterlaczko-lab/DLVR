@@ -79,7 +79,7 @@ def train_1_epoch(epoch, n_epochs, model, device, train_loader, val_loader):
         i += 1
     
     train_loss = running_loss / total
-    val_loss = evaluate(model, val_loader, device)
+    val_loss = evaluate(model, val_loader)
 
     print(f"- train_loss: {train_loss:.4f} "
           f"- val_loss: {val_loss:.4f}")

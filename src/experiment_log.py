@@ -39,7 +39,7 @@ def run_experiment(exp_name, seed, batchsize, n_epochs, device, img_path, msk_pa
             batchsize={batchsize}; n_epochs={n_epochs}; \
             lr=0.01; optimizer=SGD"
 
-    save_exp_log(exp_name=exp_name, seed=seed, batchsize=batchsize, 
+    save_exp_log(exp_name=exp_name, seed=seed, date=date,
                  loss_history=history, config=config)
 
 

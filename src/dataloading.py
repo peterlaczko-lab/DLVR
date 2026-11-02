@@ -11,12 +11,34 @@ import cv2
 from torchvision import transforms
 
 
+# dataset-wide (apo and fasc train images, not test images) mean and std
+# from running below function
+MEAN = 0.224060050147292
+STD = 0.2005139141456239
+# command:
+#paths = (get_images("data/apo_imgs_v1/apo_images_new_model_v1") + get_images("data/fasc_imgs_v1/fasc_images_new_model_v1"))
+#mean, std = get_mean_and_sd(paths)
+
+
 def get_mean_and_sd(img_paths):
-    values = np.concatenate(
-        [Image.open(img).getdata() for img in img_paths], 
-        axis=0
-    ) / 255.
-    return np.mean(values, axis=0), np.std(values, axis=0)
+    # getting std like this https://en.wikipedia.org/wiki/Standard_deviation
+    import math
+    value_sum, total_pixels = 0, 0
+    for img_path in img_paths:
+        img = np.asarray(Image.open(img_path).convert("L"))/255
+        value_sum += np.sum(img)
+        total_pixels += (img.shape[0]*img.shape[1])
+    mean = value_sum/total_pixels
+
+    dev_sum = 0
+    # std = sqrt(mean squared deviation from mean)
+    for img_path in img_paths:
+        img = np.asarray(Image.open(img_path).convert("L"))/255
+        dev_sum += np.sum(pow(img-mean, 2))
+    std = math.sqrt(dev_sum/total_pixels)
+
+    return mean, std
+
 
 
 
@@ -55,11 +77,7 @@ class cool_dataset_class(Dataset):
         msk = (cv2.resize(np.asarray(msk), self.img_size) > 127) # set to 0s and 1s based on threshold
 
         # normalize
-        mean, std = img.mean(), img.std() 
-        # TODO: every image should be normed with the same mean and std, right?
-
-        
-        norm = transforms.Normalize(mean=mean, std=std)
+        norm = transforms.Normalize(mean=MEAN, std=STD)
         img = norm(torch.from_numpy(img).float().unsqueeze(0))
 
 
