@@ -1,0 +1,2 @@
+config,epoch,val_loss,train_loss,runtime_ms
+,1,0.4225626037671016,0.7231734228336205,-399306.0402870178

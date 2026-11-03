@@ -1,13 +1,12 @@
 import pandas as pd
 from src.training import *
 from src.UNet import *
-from datetime import datetime
 from src.dataloading import *
 import time
 
 
 def run_experiment(exp_name, seed, batchsize, n_epochs, device, img_path, msk_path):
-    date=datetime.today().strftime('%Y-%m-%d')
+    
     set_seed(seed)
     model = UNet(in_channels=1, out_channels=1).to(device)
     loss_fc = super_cool_loss_combo()
@@ -32,18 +31,13 @@ def run_experiment(exp_name, seed, batchsize, n_epochs, device, img_path, msk_pa
         history["train_loss"].append(train_loss)
         history["val_loss"].append(val_loss)
         history["epoch"].append(epoch+1)
-        history["runtime_ms"].append((start-time.time()) * 1e3)
-    
-    
-    config = f"name={exp_name}; date={date}; seed={seed}; \
-            batchsize={batchsize}; n_epochs={n_epochs}; \
-            lr=0.01; optimizer=SGD"
+        history["runtime_ms"].append((time.time()-start) * 1e3)
 
-    save_exp_log(exp_name=exp_name, seed=seed, date=date,
-                 loss_history=history, config=config)
+    return history
 
 
 def save_exp_log(exp_name, seed, config, loss_history, date):
+    print(config)
     val_loss = loss_history["val_loss"]
     tr_loss = loss_history["train_loss"]
     epoch = loss_history["epoch"]
