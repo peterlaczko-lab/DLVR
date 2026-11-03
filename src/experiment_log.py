@@ -57,5 +57,5 @@ def save_exp_log(exp_name, seed, config, loss_history, date):
     log["train_loss"] = tr_loss
     log["runtime_ms"] = time_hist
 
-    with open("logs/" + exp_name + "_" + date + "_" + seed + ".csv", "wb") as f:
+    with open("logs/" + exp_name + "_" + date + "_" + str(seed) + ".csv", "wb") as f:
         log.to_csv(f, index=False)
