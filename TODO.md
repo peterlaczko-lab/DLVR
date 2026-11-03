@@ -23,8 +23,8 @@ this is a list to remember and coordinate - put a note if ur working on somethin
   - [x] get training loop to work - baseline!!!!!!!
   - [ ] weight initialization - how to do it, should we experiment?
   - [x] batch normalization - is being done in UNet architecture, but should we experiment?
-  - [ ] normalization - when, why, implement
-    - [ ] have to get mean and sd over whole dataset, then use it to normalize in the dataloader (currently being done by image mean and sd but that's not correct)
+  - [x] normalization - when, why, implement
+    - [x] have to get mean and sd over whole dataset, then use it to normalize in the dataloader (currently being done by image mean and sd but that's not correct)
   - [ ] learning rate - experiment?
     - [ ] scheduling
   - [x] wtf does the batch size do and what should it be (8 right now)
@@ -47,7 +47,7 @@ this is a list to remember and coordinate - put a note if ur working on somethin
   - [ ] we need to get the angles and shit from the final prediction
 - [ ] Organizational
   - [ ] sort into source folder/scripts 
-  - [ ] make training script instead of jnb
+  - [x] make training script instead of jnb
   - [ ] jnb for evaluation/result plotting
 
 
