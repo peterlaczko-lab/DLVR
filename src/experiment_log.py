@@ -45,11 +45,12 @@ def save_exp_log(exp_name, seed, config, loss_history, date):
     
     
     log = pd.DataFrame()
-    log["config"] = config
+    log["config"] = [config]*len(epoch)
     log["epoch"] = epoch
     log["val_loss"] = val_loss
     log["train_loss"] = tr_loss
     log["runtime_ms"] = time_hist
+    print(log)
 
     with open("logs/" + exp_name + "_" + date + "_" + str(seed) + ".csv", "wb") as f:
         log.to_csv(f, index=False)
