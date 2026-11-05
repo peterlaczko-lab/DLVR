@@ -25,10 +25,12 @@ def train_test_split(img_paths, msk_paths, batchsize, val_fraction=0.1):
 
     tr_imgs, tr_msks = zip(*train_set)
     vl_imgs, vl_msks = zip(*val_set)
+    print(tr_imgs)
+    print(vl_imgs)
 
-    train_loader = DataLoader(cool_dataset_class(tr_imgs, tr_msks), 
+    train_loader = DataLoader(cool_dataset_class(tr_imgs, tr_msks, img_size=(256, 256)), 
                               batchsize, pin_memory=True, num_workers=0)
-    val_loader = DataLoader(cool_dataset_class(vl_imgs, vl_msks), 
+    val_loader = DataLoader(cool_dataset_class(vl_imgs, vl_msks, img_size=(256, 256)), 
                             batchsize, pin_memory=True, num_workers=0)
 
     return train_loader, val_loader
@@ -46,8 +48,8 @@ def evaluate(model, loader):
             images, masks = images.to(device), masks.to(device)
             outputs = model(images)
             loss = loss_fc(outputs, masks)
-            total_loss += loss.item() * images.size(0)
-            total += images.size(0)
+            total_loss += float(loss.item() * images.size(0))
+            total += int(images.size(0))
     return total_loss / total
 
 
@@ -80,8 +82,9 @@ def train_1_epoch(epoch, n_epochs, model, device, train_loader, val_loader):
     
     train_loss = running_loss / total
     val_loss = evaluate(model, val_loader)
+    sep_train_loss = evaluate(model, train_loader)
 
-    print(f"- train_loss: {train_loss:.4f} "
+    print(f"- train_loss: {train_loss:.04f} / {sep_train_loss:.4f} "
           f"- val_loss: {val_loss:.4f}")
 
     return train_loss, val_loss

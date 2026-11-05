@@ -33,7 +33,7 @@ def run_experiment(exp_name, seed, batchsize, n_epochs, device, img_path, msk_pa
         history["epoch"].append(epoch+1)
         history["runtime_ms"].append((time.time()-start) * 1e3)
 
-    return history
+    return history, model
 
 
 def save_exp_log(exp_name, seed, config, loss_history, date):
@@ -50,7 +50,7 @@ def save_exp_log(exp_name, seed, config, loss_history, date):
     log["val_loss"] = val_loss
     log["train_loss"] = tr_loss
     log["runtime_ms"] = time_hist
-    print(log)
+    #print(log)
 
     with open("logs/" + exp_name + "_" + date + "_" + str(seed) + ".csv", "wb") as f:
         log.to_csv(f, index=False)

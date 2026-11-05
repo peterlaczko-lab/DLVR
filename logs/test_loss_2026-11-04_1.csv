@@ -1,0 +1,9 @@
+config,epoch,val_loss,train_loss,runtime_ms
+name=test_loss; date=2026-11-04; seed=1;                     batchsize=16; n_epochs=8;                     lr=0.01; optimizer=SGD,1,0.6465277396715604,0.9105696617546728,260403.41639518738
+name=test_loss; date=2026-11-04; seed=1;                     batchsize=16; n_epochs=8;                     lr=0.01; optimizer=SGD,2,0.6550077337485093,0.4679565247842821,251354.46405410767
+name=test_loss; date=2026-11-04; seed=1;                     batchsize=16; n_epochs=8;                     lr=0.01; optimizer=SGD,3,0.5629295935997596,0.39270269769733235,250939.64505195618
+name=test_loss; date=2026-11-04; seed=1;                     batchsize=16; n_epochs=8;                     lr=0.01; optimizer=SGD,4,0.49478888511657715,0.35770296646376787,258689.0003681183
+name=test_loss; date=2026-11-04; seed=1;                     batchsize=16; n_epochs=8;                     lr=0.01; optimizer=SGD,5,0.5481463716580317,0.3287394021527242,262005.95688819885
+name=test_loss; date=2026-11-04; seed=1;                     batchsize=16; n_epochs=8;                     lr=0.01; optimizer=SGD,6,0.7533077551768377,0.30040381015357326,250243.492603302
+name=test_loss; date=2026-11-04; seed=1;                     batchsize=16; n_epochs=8;                     lr=0.01; optimizer=SGD,7,0.9364720995609577,0.27719345133183365,251121.19793891907
+name=test_loss; date=2026-11-04; seed=1;                     batchsize=16; n_epochs=8;                     lr=0.01; optimizer=SGD,8,0.47600491918050325,0.25968877238742377,250534.4533920288
