@@ -1,5 +1,6 @@
 import torch
 import torch.nn as nn
+from torchmetrics.segmentation import DiceScore
 
 class super_cool_loss_combo(nn.Module):
 
@@ -25,7 +26,8 @@ class super_cool_loss_combo(nn.Module):
         bce = bceloss(pred, target)
 
         # dice
-        dice = self.diceloss(pred, target)
+        dice = DiceScore()
+        diceloss = 1 - dice((pred>0.5), target)
 
         # could add weight to these 
         # could implement loss functions for matching physical params if we get them

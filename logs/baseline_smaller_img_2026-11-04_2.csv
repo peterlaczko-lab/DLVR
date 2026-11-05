@@ -1,0 +1,9 @@
+config,epoch,val_loss,train_loss,runtime_ms
+"name=baseline; date=2026-11-04; seed=2;                     batchsize=32; n_epochs=8;                     lr=0.01; optimizer=SGD; img_size=(256,256)",1,0.92664307814378,1.0329766354318393,72479.15935516357
+"name=baseline; date=2026-11-04; seed=2;                     batchsize=32; n_epochs=8;                     lr=0.01; optimizer=SGD; img_size=(256,256)",2,0.5385773273614737,0.6457375005140142,72559.78488922119
+"name=baseline; date=2026-11-04; seed=2;                     batchsize=32; n_epochs=8;                     lr=0.01; optimizer=SGD; img_size=(256,256)",3,0.4368055829635033,0.5078498539278062,74308.0620765686
+"name=baseline; date=2026-11-04; seed=2;                     batchsize=32; n_epochs=8;                     lr=0.01; optimizer=SGD; img_size=(256,256)",4,0.4132260588499216,0.4482988710120573,72486.70601844788
+"name=baseline; date=2026-11-04; seed=2;                     batchsize=32; n_epochs=8;                     lr=0.01; optimizer=SGD; img_size=(256,256)",5,0.37752281014735883,0.41633638638561055,72887.35628128052
+"name=baseline; date=2026-11-04; seed=2;                     batchsize=32; n_epochs=8;                     lr=0.01; optimizer=SGD; img_size=(256,256)",6,0.35834966943814206,0.3957350577338267,72859.11583900452
+"name=baseline; date=2026-11-04; seed=2;                     batchsize=32; n_epochs=8;                     lr=0.01; optimizer=SGD; img_size=(256,256)",7,0.33687155980330247,0.37843871621762293,72834.65933799744
+"name=baseline; date=2026-11-04; seed=2;                     batchsize=32; n_epochs=8;                     lr=0.01; optimizer=SGD; img_size=(256,256)",8,0.31834205985069275,0.3622969328346899,72637.77303695679
