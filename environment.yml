@@ -1,4 +1,4 @@
-name: DL
+name: DLVR
 channels:
   - conda-forge
   - bioconda
@@ -16,4 +16,5 @@ dependencies:
   - torchvision
   - opencv
   - matplotlib
-prefix: /home/ellen/miniforge3/envs/DL
+  - torchmetrics
+
