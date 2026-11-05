@@ -16,7 +16,7 @@ def set_seed(seed):
     torch.cuda.manual_seed_all(seed)
 
 
-def train_test_split(img_paths, msk_paths, batchsize, val_fraction=0.1):
+def train_test_split(img_paths, msk_paths, batchsize, val_fraction=0.1, img_size=(256, 256)):
     num_val = int(len(img_paths) * val_fraction)
     num_train = len(img_paths) - num_val
     train_set, val_set = random_split(
@@ -28,9 +28,9 @@ def train_test_split(img_paths, msk_paths, batchsize, val_fraction=0.1):
     print(tr_imgs)
     print(vl_imgs)
 
-    train_loader = DataLoader(cool_dataset_class(tr_imgs, tr_msks, img_size=(256, 256)), 
+    train_loader = DataLoader(cool_dataset_class(tr_imgs, tr_msks, img_size=img_size), 
                               batchsize, pin_memory=True, num_workers=0)
-    val_loader = DataLoader(cool_dataset_class(vl_imgs, vl_msks, img_size=(256, 256)), 
+    val_loader = DataLoader(cool_dataset_class(vl_imgs, vl_msks, img_size=img_size), 
                             batchsize, pin_memory=True, num_workers=0)
 
     return train_loader, val_loader
@@ -38,7 +38,7 @@ def train_test_split(img_paths, msk_paths, batchsize, val_fraction=0.1):
 
 def evaluate(model, loader):
     '''Returns (average loss) of `model` on the data in `loader`.'''
-    device='cuda'
+    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     model.to(device)
     loss_fc = super_cool_loss_combo()
     model.eval()
@@ -48,7 +48,7 @@ def evaluate(model, loader):
             images, masks = images.to(device), masks.to(device)
             outputs = model(images)
             loss = loss_fc(outputs, masks)
-            total_loss += float(loss.item() * images.size(0))
+            total_loss += float(loss.item())
             total += int(images.size(0))
     return total_loss / total
 
@@ -76,7 +76,7 @@ def train_1_epoch(epoch, n_epochs, model, device, train_loader, val_loader):
         loss.backward()
         optimizer.step()
     
-        running_loss += float(loss.item() * images.size(0))
+        running_loss += float(loss.item())
         total += int(images.size(0))
         i += 1
     
