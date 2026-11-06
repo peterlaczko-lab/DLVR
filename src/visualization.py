@@ -75,7 +75,21 @@ def visualize_dataset_or_something(loader, n_samples):
 
 
 
-def plot_loss(history, model, device, loader, idx=0):
+
+def plot_loss(history):
+    plt.plot(history["train_loss"], label="train")
+    plt.plot(history["val_loss"], label="validation")
+    plt.xlabel("Epoch")
+    plt.ylabel("Loss")
+    plt.title("Loss curves")
+    plt.legend()
+    plt.show()
+
+
+
+
+
+def bad_plot_loss(history, model, device, loader, idx=0):
     # broken rn
     model.eval()
     model.to(device)

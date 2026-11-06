@@ -25,8 +25,6 @@ def train_test_split(img_paths, msk_paths, batchsize, val_fraction=0.1, img_size
 
     tr_imgs, tr_msks = zip(*train_set)
     vl_imgs, vl_msks = zip(*val_set)
-    print(tr_imgs)
-    print(vl_imgs)
 
     train_loader = DataLoader(cool_dataset_class(tr_imgs, tr_msks, img_size=img_size), 
                               batchsize, pin_memory=True, num_workers=0)
@@ -48,15 +46,14 @@ def evaluate(model, loader):
             images, masks = images.to(device), masks.to(device)
             outputs = model(images)
             loss = loss_fc(outputs, masks)
-            total_loss += float(loss.item())
-            total += int(images.size(0))
-    return total_loss / total
-
+            total_loss += float(loss.item()) * images.size(0) 
+            #print(f"loss: {loss.item()}, batchsize: {images.size(0)}, total_loss: {total_loss}")
+    return total_loss / len(loader.dataset)
 
 
 def train_1_epoch(epoch, n_epochs, model, device, train_loader, val_loader):
     loss_fc = super_cool_loss_combo()
-    optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=0.01)
 
     model.train() # set to training mode
     running_loss, total = 0.0, 0
@@ -76,15 +73,15 @@ def train_1_epoch(epoch, n_epochs, model, device, train_loader, val_loader):
         loss.backward()
         optimizer.step()
     
-        running_loss += float(loss.item())
-        total += int(images.size(0))
+        running_loss += float(loss.item()) * images.size(0) # times batch size to correct for uneq. batches
+        #print(f"loss: {loss.item()}, batchsize: {images.size(0)}, total_loss: {running_loss}")
         i += 1
     
-    train_loss = running_loss / total
+    train_loss = running_loss / len(train_loader.dataset)
     val_loss = evaluate(model, val_loader)
     sep_train_loss = evaluate(model, train_loader)
 
-    print(f"- train_loss: {train_loss:.04f} / {sep_train_loss:.4f} "
+    print(f"- train_loss: {train_loss:.4f} / {sep_train_loss:.4f} "
           f"- val_loss: {val_loss:.4f}")
 
     return train_loss, val_loss

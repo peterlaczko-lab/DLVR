@@ -44,11 +44,6 @@ def get_mean_and_sd(img_paths):
 
 def get_images(path):
     # returns sorted list of full image paths of .tifs in dir of given path
-    # FIX: before, this always looked inside the apo folder (apo_img_path),
-    # no matter which folder we gave it.
-    # so the fasc and test lists got the wrong file names
-    # (fasc had 1048 files instead of 2761, test pointed to files that don't exist)
-    # now it looks in the folder we actually give it
     image_files = [os.path.join(path, f) for f in \
                    os.listdir(path) if f[-4:]==".tif"]
     return sorted(image_files)

@@ -26,9 +26,9 @@ class super_cool_loss_combo(nn.Module):
         bce = bceloss(pred, target)
 
         # dice
-        #dice = DiceScore()
-        #diceloss = 1 - dice((pred>0.5), target)
-        diceloss = self.diceloss(pred, target)
+        dice = DiceScore(num_classes=2)
+        diceloss = 1 - dice((pred>0.5), target)
+        #diceloss = self.diceloss(pred, target)
 
         # could add weight to these 
         # could implement loss functions for matching physical params if we get them
