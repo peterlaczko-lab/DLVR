@@ -3,6 +3,7 @@ from src.dataloading import cool_dataset_class
 
 import torch
 from torch.utils.data import Dataset, DataLoader, random_split
+from torch.optim.lr_scheduler import StepLR
 
 import sys
 import numpy as np
@@ -54,9 +55,10 @@ def evaluate(model, loader):
 def train_1_epoch(epoch, n_epochs, model, device, train_loader, val_loader):
     loss_fc = super_cool_loss_combo()
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.01)
+    scheduler = StepLR(optimizer, step_size=25, gamma=0.1)
 
     model.train() # set to training mode
-    running_loss, total = 0.0, 0
+    running_loss = 0.0
 
     i = 0
     for images, masks in train_loader: # for each batch
@@ -76,6 +78,7 @@ def train_1_epoch(epoch, n_epochs, model, device, train_loader, val_loader):
         running_loss += float(loss.item()) * images.size(0) # times batch size to correct for uneq. batches
         #print(f"loss: {loss.item()}, batchsize: {images.size(0)}, total_loss: {running_loss}")
         i += 1
+    scheduler.step()
     
     train_loss = running_loss / len(train_loader.dataset)
     val_loss = evaluate(model, val_loader)
@@ -84,6 +87,6 @@ def train_1_epoch(epoch, n_epochs, model, device, train_loader, val_loader):
     print(f"- train_loss: {train_loss:.4f} / {sep_train_loss:.4f} "
           f"- val_loss: {val_loss:.4f}")
 
-    return train_loss, val_loss
+    return train_loss, val_loss, scheduler.get_last_lr()
 
     
