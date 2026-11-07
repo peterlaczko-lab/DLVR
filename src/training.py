@@ -41,7 +41,7 @@ def evaluate(model, loader):
     model.to(device)
     loss_fc = super_cool_loss_combo()
     model.eval()
-    total_loss, total = 0.0, 0
+    total_loss, 0.0
     with torch.no_grad():
         for images, masks in loader:
             images, masks = images.to(device), masks.to(device)
@@ -54,8 +54,8 @@ def evaluate(model, loader):
 
 def train_1_epoch(epoch, n_epochs, model, device, train_loader, val_loader):
     loss_fc = super_cool_loss_combo()
-    optimizer = torch.optim.AdamW(model.parameters(), lr=0.01)
-    scheduler = StepLR(optimizer, step_size=25, gamma=0.1)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=0.5)
+    scheduler = StepLR(optimizer, step_size=15, gamma=0.1)
 
     model.train() # set to training mode
     running_loss = 0.0
