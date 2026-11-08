@@ -27,8 +27,9 @@ def train_test_split(img_paths, msk_paths, batchsize, val_fraction=0.1, img_size
     tr_imgs, tr_msks = zip(*train_set)
     vl_imgs, vl_msks = zip(*val_set)
 
-    train_loader = DataLoader(cool_dataset_class(tr_imgs, tr_msks, img_size=img_size), 
-                              batchsize, pin_memory=True, num_workers=0)
+    train_loader = DataLoader(cool_dataset_class(tr_imgs, tr_msks, img_size=img_size),
+                              augment = True, # augment only training data
+                              batch_size=batchsize, pin_memory=True, num_workers=0)
     val_loader = DataLoader(cool_dataset_class(vl_imgs, vl_msks, img_size=img_size), 
                             batchsize, pin_memory=True, num_workers=0)
 
@@ -41,7 +42,7 @@ def evaluate(model, loader):
     model.to(device)
     loss_fc = super_cool_loss_combo()
     model.eval()
-    total_loss, 0.0
+    total_loss = 0.0
     with torch.no_grad():
         for images, masks in loader:
             images, masks = images.to(device), masks.to(device)
@@ -52,11 +53,8 @@ def evaluate(model, loader):
     return total_loss / len(loader.dataset)
 
 
-def train_1_epoch(epoch, n_epochs, model, device, train_loader, val_loader):
-    loss_fc = super_cool_loss_combo()
-    optimizer = torch.optim.AdamW(model.parameters(), lr=0.5)
-    scheduler = StepLR(optimizer, step_size=15, gamma=0.1)
-
+def train_1_epoch(loss_fc, optimizer, epoch, n_epochs, model, device, train_loader, val_loader):
+    
     model.train() # set to training mode
     running_loss = 0.0
 
@@ -78,15 +76,15 @@ def train_1_epoch(epoch, n_epochs, model, device, train_loader, val_loader):
         running_loss += float(loss.item()) * images.size(0) # times batch size to correct for uneq. batches
         #print(f"loss: {loss.item()}, batchsize: {images.size(0)}, total_loss: {running_loss}")
         i += 1
-    scheduler.step()
+    
     
     train_loss = running_loss / len(train_loader.dataset)
     val_loss = evaluate(model, val_loader)
     sep_train_loss = evaluate(model, train_loader)
 
     print(f"- train_loss: {train_loss:.4f} / {sep_train_loss:.4f} "
-          f"- val_loss: {val_loss:.4f}")
+          f"- val_loss: {val_loss:.4f}, lr = {optimizer.param_groups[0]['lr']}")
 
-    return train_loss, val_loss, scheduler.get_last_lr()
+    return train_loss, val_loss, optimizer.param_groups[0]['lr'] #scheduler.get_last_lr()
 
     

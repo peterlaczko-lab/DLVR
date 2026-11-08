@@ -52,11 +52,12 @@ def get_images(path):
 
 # create custom dataset class...
 class cool_dataset_class(Dataset):
-    def __init__(self, img_paths, msk_paths, img_size = (512, 512)):
+    def __init__(self, img_paths, msk_paths, img_size = (512, 512), augment=False):
         # initialize object
         self.img_paths  = img_paths
         self.msk_paths  = msk_paths
         self.img_size   = img_size
+        self.augment    = augment
 
     def __len__(self):
         return len(self.img_paths)
