@@ -27,13 +27,50 @@ def train_test_split(img_paths, msk_paths, batchsize, val_fraction=0.1, img_size
     tr_imgs, tr_msks = zip(*train_set)
     vl_imgs, vl_msks = zip(*val_set)
 
-    train_loader = DataLoader(cool_dataset_class(tr_imgs, tr_msks, img_size=img_size),
-                              augment = True, # augment only training data
+    train_loader = DataLoader(cool_dataset_class(tr_imgs, tr_msks, img_size=img_size,
+                              augment = True), # augment only training data
                               batch_size=batchsize, pin_memory=True, num_workers=0)
     val_loader = DataLoader(cool_dataset_class(vl_imgs, vl_msks, img_size=img_size), 
                             batchsize, pin_memory=True, num_workers=0)
 
     return train_loader, val_loader
+
+
+def get_metrics(model, loader):
+    '''Returns accuracy, precision, recall, Dice score, IoU, F1 score'''
+    from torchmetrics.segmentation import DiceScore
+    from torchmetrics.classification import BinaryJaccardIndex, BinaryRecall, \
+        BinaryPrecision, BinaryAccuracy, BinaryF1Score
+
+    iou_metric = BinaryJaccardIndex()
+    dice_metric = DiceScore(num_classes=2)
+    acc_metric = BinaryAccuracy()
+    F1_metric = BinaryF1Score()
+    prec_metric = BinaryPrecision()
+    rec_metric = BinaryRecall()
+
+    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    model.to(device)
+    model.eval()
+    with torch.no_grad():
+        for images, masks in loader:
+            images, masks = images.to(device), masks.to(device)
+            outputs = model(images)
+            dice_score = dice_metric((outputs>0.5), masks)*images.size(0)
+            iou_score = iou_metric(outputs, masks)*images.size(0)
+            acc_score = acc_metric(outputs, masks)*images.size(0)
+            f1_score = F1_metric(outputs, masks)*images.size(0)
+            prec_score = prec_metric(outputs, masks)*images.size(0)
+            rec_score = rec_metric(outputs, masks)*images.size(0)
+
+
+    return {"dice":         dice_score / len(loader.dataset),
+            "IoU":          iou_score / len(loader.dataset),
+            "accuracy":     acc_score / len(loader.dataset),
+            "F1-score":     f1_score / len(loader.dataset),
+            "precision":    prec_score / len(loader.dataset),
+            "recall":       rec_score / len(loader.dataset)}
+
 
 
 def evaluate(model, loader):
@@ -85,6 +122,6 @@ def train_1_epoch(loss_fc, optimizer, epoch, n_epochs, model, device, train_load
     print(f"- train_loss: {train_loss:.4f} / {sep_train_loss:.4f} "
           f"- val_loss: {val_loss:.4f}, lr = {optimizer.param_groups[0]['lr']}")
 
-    return train_loss, val_loss, optimizer.param_groups[0]['lr'] #scheduler.get_last_lr()
+    return train_loss, val_loss, optimizer.param_groups[0]['lr']
 
     
