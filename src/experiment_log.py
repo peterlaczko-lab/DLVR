@@ -44,6 +44,12 @@ def save_exp_log(exp_name, seed, config, loss_history, date):
     epoch = loss_history["epoch"]
     time_hist = loss_history["runtime_ms"]
     lr = loss_history["learning_rate"]
+    dice = loss_history["DICE"]
+    IoU = loss_history["IoU"]
+    accuracy = loss_history["accuracy"]         
+    precision = loss_history["precision"]
+    recall = loss_history["recall"]
+    f1 = loss_history["F1"]
     
     log = pd.DataFrame()
     log["config"] = [config]*len(epoch)
@@ -52,6 +58,12 @@ def save_exp_log(exp_name, seed, config, loss_history, date):
     log["train_loss"] = tr_loss
     log["runtime_ms"] = time_hist
     log["learning_rate"] = lr
+    log["DICE"] = dice
+    log["IoU"] = IoU
+    log["accuracy"] = accuracy
+    log["precision"] = precision
+    log["recall"] = recall
+    log["f1-score"] = f1
     #print(log)
 
     with open("logs/" + exp_name + "_" + date + "_" + str(seed) + ".csv", "wb") as f:

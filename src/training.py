@@ -41,15 +41,16 @@ def get_metrics(model, loader):
     from torchmetrics.segmentation import DiceScore
     from torchmetrics.classification import BinaryJaccardIndex, BinaryRecall, \
         BinaryPrecision, BinaryAccuracy, BinaryF1Score
-
-    iou_metric = BinaryJaccardIndex()
-    dice_metric = DiceScore(num_classes=2)
-    acc_metric = BinaryAccuracy()
-    F1_metric = BinaryF1Score()
-    prec_metric = BinaryPrecision()
-    rec_metric = BinaryRecall()
-
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+
+    iou_metric = BinaryJaccardIndex().to(device)
+    dice_metric = DiceScore(num_classes=2).to(device)
+    acc_metric = BinaryAccuracy().to(device)
+    F1_metric = BinaryF1Score().to(device)
+    prec_metric = BinaryPrecision().to(device)
+    rec_metric = BinaryRecall().to(device)
+
+    
     model.to(device)
     model.eval()
     with torch.no_grad():
@@ -118,6 +119,8 @@ def train_1_epoch(loss_fc, optimizer, epoch, n_epochs, model, device, train_load
     train_loss = running_loss / len(train_loader.dataset)
     val_loss = evaluate(model, val_loader)
     sep_train_loss = evaluate(model, train_loader)
+    val_metrics = get_metrics(model, val_loader)
+    print(val_metrics)
 
     print(f"- train_loss: {train_loss:.4f} / {sep_train_loss:.4f} "
           f"- val_loss: {val_loss:.4f}, lr = {optimizer.param_groups[0]['lr']}")
