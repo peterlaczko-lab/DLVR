@@ -41,6 +41,7 @@ def get_metrics(model, loader):
     from torchmetrics.segmentation import DiceScore
     from torchmetrics.classification import BinaryJaccardIndex, BinaryRecall, \
         BinaryPrecision, BinaryAccuracy, BinaryF1Score
+    from torch.nn import BCELoss
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
     iou_metric = BinaryJaccardIndex().to(device)
@@ -49,6 +50,7 @@ def get_metrics(model, loader):
     F1_metric = BinaryF1Score().to(device)
     prec_metric = BinaryPrecision().to(device)
     rec_metric = BinaryRecall().to(device)
+    BCE_metric = BCELoss().to(device)
 
     
     model.to(device)
@@ -63,14 +65,26 @@ def get_metrics(model, loader):
             f1_score = F1_metric(outputs, masks)*images.size(0)
             prec_score = prec_metric(outputs, masks)*images.size(0)
             rec_score = rec_metric(outputs, masks)*images.size(0)
+            BCE_score = BCE_metric(outputs, masks)*images.size(0)
+            # my custom dice...
+            custom_dice = 0
+            e = 1e-5
+            for output, target in zip(images, masks):
+                intersection = torch.sum(torch.mul(output, target), dim=(2,3)) # sum over height and width
+                union = pow(output, 2).sum(dim=(2, 3)) + target.sum(dim=(2, 3))
+                dice = 1 - (2*intersection + e)/(union + e)
+                custom_dice += dice.mean()
+            custom_dice = custom_dice*images.size(0)
 
 
     return {"dice":         dice_score / len(loader.dataset),
+            "custom_dice":  custom_dice / len(loader.dataset),
             "IoU":          iou_score / len(loader.dataset),
             "accuracy":     acc_score / len(loader.dataset),
             "F1-score":     f1_score / len(loader.dataset),
             "precision":    prec_score / len(loader.dataset),
-            "recall":       rec_score / len(loader.dataset)}
+            "recall":       rec_score / len(loader.dataset),
+            "BCE":          BCE_score / len(loader.dataset)}
 
 
 
