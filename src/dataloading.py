@@ -70,7 +70,7 @@ class cool_dataset_class(Dataset):
 
         # resize to given size
         img = cv2.resize(np.asarray(img), self.img_size) / 255.0 # get vals betw. 0 and 1
-        msk = (cv2.resize(np.asarray(msk), self.img_size) > 127) # set to 0s and 1s based on threshold
+        msk = ((cv2.resize(np.asarray(msk), self.img_size))> 127) # set to 0s and 1s based on threshold
 
         # normalize
         norm = transforms.Normalize(mean=MEAN, std=STD)
