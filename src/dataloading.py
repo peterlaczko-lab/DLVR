@@ -9,6 +9,8 @@ import torch
 from torch.utils.data import Dataset, DataLoader, random_split
 import cv2
 from torchvision import transforms
+from torchvision.transforms import v2
+import torchvision
 
 
 # dataset-wide (apo and fasc train images, not test images) mean and std
@@ -68,17 +70,35 @@ class cool_dataset_class(Dataset):
         img = Image.open(self.img_paths[idx]).convert("L")
         msk = Image.open(self.msk_paths[idx]).convert("L")
 
-        # resize to given size
-        img = cv2.resize(np.asarray(img), self.img_size) / 255.0 # get vals betw. 0 and 1
-        msk = ((cv2.resize(np.asarray(msk), self.img_size))> 127) # set to 0s and 1s based on threshold
+        # define helpers
+        norm = transforms.Normalize(mean=MEAN, std=STD)
+        transform = v2.Compose([
+                        v2.RandomRotation(degrees=25),
+                        v2.RandomResizedCrop(size=self.img_size),
+                        v2.RandomHorizontalFlip(p=0.5),
+                        v2.ColorJitter(brightness=0.5, contrast=0.5)
+                    ])
+
+        img = torch.from_numpy(cv2.resize(np.asarray(img), self.img_size)).unsqueeze(0)
+        msk = torch.from_numpy(cv2.resize(np.asarray(msk), self.img_size)).unsqueeze(0)
+
+        img_tv = torchvision.tv_tensors.Image(img)
+        msk_tv = torchvision.tv_tensors.Mask(msk)
+        
+        if self.augment:
+            aug_img, aug_msk = transform(img_tv, msk_tv)
+            aug_img = norm(aug_img / 255).float()
+            aug_msk = (aug_msk > 127).float()
+            return aug_img, aug_msk
+                 
+    
 
         # normalize
-        norm = transforms.Normalize(mean=MEAN, std=STD)
-        img = norm(torch.from_numpy(img).float().unsqueeze(0))
+        img = norm(img / 255).float()
+        msk = (msk > 127).float()
 
-
-        return img, \
-            torch.from_numpy(msk).float().unsqueeze(0)
+        return img, msk
+            
 
 
 

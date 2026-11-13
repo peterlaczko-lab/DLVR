@@ -27,13 +27,18 @@ def train_test_split(img_paths, msk_paths, batchsize, val_fraction=0.1, img_size
     tr_imgs, tr_msks = zip(*train_set)
     vl_imgs, vl_msks = zip(*val_set)
 
-    train_loader = DataLoader(cool_dataset_class(tr_imgs, tr_msks, img_size=img_size,
-                              augment = True), # augment only training data
+    train_loader = DataLoader(torch.utils.data.ConcatDataset([
+        cool_dataset_class(tr_imgs, tr_msks, img_size=img_size, augment = False),
+        cool_dataset_class(tr_imgs, tr_msks, img_size=img_size, augment = True)]), # augment only training data
                               batch_size=batchsize, pin_memory=True, num_workers=0)
     val_loader = DataLoader(cool_dataset_class(vl_imgs, vl_msks, img_size=img_size), 
-                            batchsize, pin_memory=True, num_workers=0)
+                            batch_size=batchsize, pin_memory=True, num_workers=0)
 
     return train_loader, val_loader
+
+
+
+
 
 
 def get_metrics(model, loader):
