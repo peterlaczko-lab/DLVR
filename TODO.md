@@ -12,7 +12,7 @@ this is a list to remember and coordinate - put a note if ur working on somethin
   - [x] get cuda to work
     - [x] are we transferring everything to GPU? (model yes, but all tensors?)
   - [x] is the loop supposed to train so slow?
-  - [ ] memory optimization
+  - [x] memory optimization
   - [x] loss function
     - [x] does it work as intended?
     - [x] BCE loss or BCE with logits???
@@ -41,10 +41,11 @@ this is a list to remember and coordinate - put a note if ur working on somethin
     - [ ] dropout
     - [ ] early stopping
     - [ ] ...
-- [ ] Model P
-  - [ ] TODO: look into more ways to improve networkerformance
+- [ ] Model Performance
+  - [ ] TODO: look into more ways to improve network
   - [x] plot loss curve
-  - [ ] get accuracy, F1, precision, recall scores
+  - [x] get accuracy, F1, precision, recall scores
+     - [ ] look at all images individually, plot especially ones with bad scores
     - [ ] get ROC curve
   - [ ] ...
   - [x] how do we evaluate on the val set?? there are no masks included?
