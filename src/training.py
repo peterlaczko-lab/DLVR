@@ -27,25 +27,33 @@ def train_test_split(img_paths, msk_paths, batchsize, val_fraction=0.1, img_size
     tr_imgs, tr_msks = zip(*train_set)
     vl_imgs, vl_msks = zip(*val_set)
 
-    train_loader = DataLoader(cool_dataset_class(tr_imgs, tr_msks, img_size=img_size,
-                              augment = True), # augment only training data
+    train_loader = DataLoader(torch.utils.data.ConcatDataset([
+        cool_dataset_class(tr_imgs, tr_msks, img_size=img_size, augment = False),
+        cool_dataset_class(tr_imgs, tr_msks, img_size=img_size, augment = True)]), # augment only training data
                               batch_size=batchsize, pin_memory=True, num_workers=0)
     val_loader = DataLoader(cool_dataset_class(vl_imgs, vl_msks, img_size=img_size), 
-                            batchsize, pin_memory=True, num_workers=0)
+                            batch_size=batchsize, pin_memory=True, num_workers=0)
 
     return train_loader, val_loader
 
 
+
+
+
+
 def get_metrics(model, loader):
     '''Returns accuracy, precision, recall, Dice score, IoU, F1 score'''
-    from torchmetrics.segmentation import DiceScore
+    from torchmetrics.segmentation import GeneralizedDiceScore, DiceScore
     from torchmetrics.classification import BinaryJaccardIndex, BinaryRecall, \
         BinaryPrecision, BinaryAccuracy, BinaryF1Score
     from torch.nn import BCELoss
+    from src.loss import custom_dice
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
     iou_metric = BinaryJaccardIndex().to(device)
-    dice_metric = DiceScore(num_classes=2).to(device)
+    dice_metric = DiceScore(num_classes=2)
+    gen_dice_metric = GeneralizedDiceScore(num_classes=2).to(device)
+    custom_metric = custom_dice().to(device)
     acc_metric = BinaryAccuracy().to(device)
     F1_metric = BinaryF1Score().to(device)
     prec_metric = BinaryPrecision().to(device)
@@ -59,32 +67,30 @@ def get_metrics(model, loader):
         for images, masks in loader:
             images, masks = images.to(device), masks.to(device)
             outputs = model(images)
-            dice_score = dice_metric((outputs>0.5), masks)*images.size(0)
-            iou_score = iou_metric(outputs, masks)*images.size(0)
-            acc_score = acc_metric(outputs, masks)*images.size(0)
-            f1_score = F1_metric(outputs, masks)*images.size(0)
-            prec_score = prec_metric(outputs, masks)*images.size(0)
-            rec_score = rec_metric(outputs, masks)*images.size(0)
-            BCE_score = BCE_metric(outputs, masks)*images.size(0)
+            dice_score =    dice_metric(outputs, masks) *images.size(0)
+            iou_score =     iou_metric(outputs, masks)  *images.size(0)
+            acc_score =     acc_metric(outputs, masks)  *images.size(0)
+            f1_score =      F1_metric(outputs, masks)   *images.size(0)
+            prec_score =    prec_metric(outputs, masks) *images.size(0)
+            rec_score =     rec_metric(outputs, masks)  *images.size(0)
+            BCE_score =     BCE_metric(outputs, masks)  *images.size(0)
+
+            gen_dice=gen_dice_metric(outputs, masks)
             # my custom dice...
-            custom_dice = 0
-            e = 1e-5
-            for output, target in zip(images, masks):
-                intersection = torch.sum(torch.mul(output, target), dim=(2,3)) # sum over height and width
-                union = pow(output, 2).sum(dim=(2, 3)) + target.sum(dim=(2, 3))
-                dice = 1 - (2*intersection + e)/(union + e)
-                custom_dice += dice.mean()
-            custom_dice = custom_dice*images.size(0)
+            custom_score = custom_metric(outputs, masks)  *images.size(0)
 
 
-    return {"dice":         dice_score / len(loader.dataset),
-            "custom_dice":  custom_dice / len(loader.dataset),
-            "IoU":          iou_score / len(loader.dataset),
-            "accuracy":     acc_score / len(loader.dataset),
-            "F1-score":     f1_score / len(loader.dataset),
-            "precision":    prec_score / len(loader.dataset),
-            "recall":       rec_score / len(loader.dataset),
-            "BCE":          BCE_score / len(loader.dataset)}
+
+    return {"dice":         dice_score.to("cpu") / len(loader.dataset),
+            "gen_dice":     gen_dice.to("cpu") / len(loader.dataset),
+            "IoU":          iou_score.to("cpu") / len(loader.dataset),
+            "accuracy":     acc_score.to("cpu") / len(loader.dataset),
+            "F1-score":     f1_score.to("cpu") / len(loader.dataset),
+            "precision":    prec_score.to("cpu") / len(loader.dataset),
+            "recall":       rec_score.to("cpu") / len(loader.dataset),
+            "BCE":          BCE_score.to("cpu") / len(loader.dataset),
+            "custom_dice":  custom_score.mean().to("cpu") / len(loader.dataset)
+            }
 
 
 
@@ -133,8 +139,8 @@ def train_1_epoch(loss_fc, optimizer, epoch, n_epochs, model, device, train_load
     train_loss = running_loss / len(train_loader.dataset)
     val_loss = evaluate(model, val_loader)
     sep_train_loss = evaluate(model, train_loader)
-    val_metrics = get_metrics(model, val_loader)
-    print(val_metrics)
+    #val_metrics = get_metrics(model, val_loader)
+    #print(val_metrics)
 
     print(f"- train_loss: {train_loss:.4f} / {sep_train_loss:.4f} "
           f"- val_loss: {val_loss:.4f}, lr = {optimizer.param_groups[0]['lr']}")
