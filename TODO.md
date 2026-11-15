@@ -32,7 +32,7 @@ this is a list to remember and coordinate - put a note if ur working on somethin
    - [ ] SHOULD WE TEST ON FASC??? GIVES ANOTHER ANGLE TO EVALUATE
   - [x] !!! set up experiment log (cool and robust) w/ 3 seeds etc
      - [ ] we can't train on the same images because they don't match (at least by index/filename), so can't really do multitask training??? but we could train two different models and see how they perform? idk like to see if this approach that we're testing on aponeurosis would work for fascicles. (see lab 6)
-  - [ ] data augmentation
+  - [x] data augmentation
   - [ ] training params
   - [ ] GAP layers and shit??
   - [ ] attention
@@ -45,7 +45,7 @@ this is a list to remember and coordinate - put a note if ur working on somethin
   - [ ] TODO: look into more ways to improve network
   - [x] plot loss curve
   - [x] get accuracy, F1, precision, recall scores
-     - [ ] look at all images individually, plot especially ones with bad scores
+     - [x] look at all images individually, plot especially ones with bad scores
     - [ ] get ROC curve
   - [ ] ...
   - [x] how do we evaluate on the val set?? there are no masks included?
@@ -53,7 +53,7 @@ this is a list to remember and coordinate - put a note if ur working on somethin
 - [ ] Organizational
   - [x] sort into source folder/scripts 
   - [x] make training script instead of jnb
-  - [ ] jnb for evaluation/result plotting
+  - [x] jnb for evaluation/result plotting
 
 
 

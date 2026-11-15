@@ -17,7 +17,7 @@ def set_seed(seed):
     torch.cuda.manual_seed_all(seed)
 
 
-def train_test_split(img_paths, msk_paths, batchsize, val_fraction=0.1, img_size=(256, 256)):
+def train_test_split(img_paths, msk_paths, batchsize, val_fraction=0.1, img_size=(256, 256), augment=False):
     num_val = int(len(img_paths) * val_fraction)
     num_train = len(img_paths) - num_val
     train_set, val_set = random_split(
@@ -27,10 +27,14 @@ def train_test_split(img_paths, msk_paths, batchsize, val_fraction=0.1, img_size
     tr_imgs, tr_msks = zip(*train_set)
     vl_imgs, vl_msks = zip(*val_set)
 
-    train_loader = DataLoader(torch.utils.data.ConcatDataset([
-        cool_dataset_class(tr_imgs, tr_msks, img_size=img_size, augment = False),
-        cool_dataset_class(tr_imgs, tr_msks, img_size=img_size, augment = True)]), # augment only training data
-                              batch_size=batchsize, pin_memory=True, num_workers=0)
+    if augment:
+        train_loader = DataLoader(torch.utils.data.ConcatDataset([
+            cool_dataset_class(tr_imgs, tr_msks, img_size=img_size, augment = False),
+            cool_dataset_class(tr_imgs, tr_msks, img_size=img_size, augment = True)]), # augment only training data
+                                batch_size=batchsize, pin_memory=True, num_workers=0)
+    else:
+        train_loader = DataLoader(cool_dataset_class(tr_imgs, tr_msks, img_size=img_size, augment = False), 
+                                batch_size=batchsize, pin_memory=True, num_workers=0)
     val_loader = DataLoader(cool_dataset_class(vl_imgs, vl_msks, img_size=img_size), 
                             batch_size=batchsize, pin_memory=True, num_workers=0)
 
@@ -43,7 +47,7 @@ def train_test_split(img_paths, msk_paths, batchsize, val_fraction=0.1, img_size
 
 def get_metrics(model, loader):
     '''Returns accuracy, precision, recall, Dice score, IoU, F1 score'''
-    from torchmetrics.segmentation import GeneralizedDiceScore, DiceScore
+    from torchmetrics.segmentation import GeneralizedDiceScore, DiceScore, HausdorffDistance
     from torchmetrics.classification import BinaryJaccardIndex, BinaryRecall, \
         BinaryPrecision, BinaryAccuracy, BinaryF1Score
     from torch.nn import BCELoss
@@ -59,6 +63,7 @@ def get_metrics(model, loader):
     prec_metric = BinaryPrecision().to(device)
     rec_metric = BinaryRecall().to(device)
     BCE_metric = BCELoss().to(device)
+    #haus_metric = HausdorffDistance(num_classes=2).to(device)
 
     
     model.to(device)
@@ -77,7 +82,8 @@ def get_metrics(model, loader):
 
             gen_dice=gen_dice_metric(outputs, masks)
             # my custom dice...
-            custom_score = custom_metric(outputs, masks)  *images.size(0)
+            custom_score =  custom_metric(outputs, masks)   *images.size(0)
+            #haus_score =    haus_metric(outputs, masks)     *images.size(0)
 
 
 
@@ -89,8 +95,8 @@ def get_metrics(model, loader):
             "precision":    prec_score.to("cpu") / len(loader.dataset),
             "recall":       rec_score.to("cpu") / len(loader.dataset),
             "BCE":          BCE_score.to("cpu") / len(loader.dataset),
-            "custom_dice":  custom_score.mean().to("cpu") / len(loader.dataset)
-            }
+            "custom_dice":  custom_score.mean().to("cpu") / len(loader.dataset)}
+            #"hausdorff":    haus_score.to("cpu") / len(loader.dataset)}
 
 
 
