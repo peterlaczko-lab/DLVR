@@ -40,7 +40,7 @@ class AttentionGate(nn.Module):
     def forward(self, g, s):
         g1 = self.Wg(g)       # Decoder features
         s1 = self.Ws(s)       # Skip connection features
-        out = F.relu(g1 + s1) # Merge signals
+        out = nn.relu(g1 + s1) # Merge signals
         psi = self.psi(out)   # Attention map (0 to 1)
         return s * psi        # Filtered skip
 
@@ -50,10 +50,10 @@ class EncoderBlock(nn.Module):
         self.conv = ConvBlock(in_channels, out_channels)
         self.pool = nn.MaxPool2d(kernel_size=2, stride=2)
     
-def forward(self, x):
-        skip = self.conv(x)   # Before pooling - for skip connection
-        down = self.pool(skip) # After pooling - goes deeper
-        return skip, down
+    def forward(self, x):
+            skip = self.conv(x)   # Before pooling - for skip connection
+            down = self.pool(skip) # After pooling - goes deeper
+            return skip, down
 
 class DecoderBlock(nn.Module):
     def __init__(self, in_channels, skip_channels, out_channels):
@@ -62,14 +62,14 @@ class DecoderBlock(nn.Module):
         self.conv = ConvBlock(in_channels + skip_channels, out_channels)
   
     def forward(self, x, skip):
-        x = F.interpolate(x, scale_factor=2, mode="bilinear", align_corners=True)
+        x = nn.interpolate(x, scale_factor=2, mode="bilinear", align_corners=True)
         skip = self.att(x, skip)        # Filter skip with attention
         x = torch.cat([x, skip], dim=1) # Merge
         return self.conv(x)
 
         
         
-class AttentionUNet(nn.Module):
+class Att_Gate_UNet(nn.Module):
     def __init__(self, in_channels=3, out_channels=1):
         super().__init__()
         # Encoder

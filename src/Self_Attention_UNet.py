@@ -77,7 +77,7 @@ class SelfAttentionBlock(nn.Module):
 
         
         
-class Att_UNet(nn.Module):
+class Self_Att_UNet(nn.Module):
     def __init__(self, in_channels, out_channels, n_filters=64):
         super().__init__()
 
