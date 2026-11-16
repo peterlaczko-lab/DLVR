@@ -40,7 +40,7 @@ class AttentionGate(nn.Module):
     def forward(self, g, s):
         g1 = self.Wg(g)       # Decoder features
         s1 = self.Ws(s)       # Skip connection features
-        out = nn.relu(g1 + s1) # Merge signals
+        out = relu(g1 + s1)   # Merge signals
         psi = self.psi(out)   # Attention map (0 to 1)
         return s * psi        # Filtered skip
 
@@ -62,7 +62,7 @@ class DecoderBlock(nn.Module):
         self.conv = ConvBlock(in_channels + skip_channels, out_channels)
   
     def forward(self, x, skip):
-        x = nn.interpolate(x, scale_factor=2, mode="bilinear", align_corners=True)
+        x = interpolate(x, scale_factor=2, mode="bilinear", align_corners=True)
         skip = self.att(x, skip)        # Filter skip with attention
         x = torch.cat([x, skip], dim=1) # Merge
         return self.conv(x)
