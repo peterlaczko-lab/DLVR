@@ -50,6 +50,7 @@ def save_exp_log(exp_name, seed, config, loss_history, date):
     precision = loss_history["precision"]
     recall = loss_history["recall"]
     f1 = loss_history["F1"]
+    custom_dice = loss_history["custom_dice"]
     
     log = pd.DataFrame()
     log["config"] = [config]*len(epoch)
@@ -64,6 +65,7 @@ def save_exp_log(exp_name, seed, config, loss_history, date):
     log["precision"] = precision
     log["recall"] = recall
     log["f1-score"] = f1
+    log["custom_dice"] = custom_dice
     #print(log)
 
     with open("logs/" + exp_name + "_" + date + "_" + str(seed) + ".csv", "wb") as f:
