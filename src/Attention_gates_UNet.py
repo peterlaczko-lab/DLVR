@@ -1,6 +1,6 @@
 import torch
 import torch.nn as nn
-from torch.nn.functional import relu, sigmoid
+from torch.nn.functional import relu, sigmoid,  interpolate
 from torch.utils.data import Dataset, DataLoader
 import cv2
 import numpy as np
@@ -70,31 +70,45 @@ class DecoderBlock(nn.Module):
         
         
 class Att_Gate_UNet(nn.Module):
-    def __init__(self, in_channels=3, out_channels=1):
+    def __init__(self, in_channels, out_channels, n_filters=64):
         super().__init__()
+
+        f = n_filters
+
         # Encoder
-        self.enc1 = EncoderBlock(in_channels, 64)
-        self.enc2 = EncoderBlock(64, 128)
-        self.enc3 = EncoderBlock(128, 256)
+        self.enc1 = EncoderBlock(in_channels=in_channels, out_channels=f)
+        self.enc2 = EncoderBlock(in_channels=f, out_channels=2*f)
+        self.enc3 = EncoderBlock(in_channels=2*f, out_channels=4*f)
+        self.enc4 = EncoderBlock(in_channels=4*f, out_channels=8*f)
 
-        # Bottleneck
-        self.bottleneck = ConvBlock(256, 512)
+        self.bottleneck = ConvBlock(in_channels=8*f, out_channels=16*f)
 
-        # Decoder
-        self.dec1 = DecoderBlock(512, 256, 256)
-        self.dec2 = DecoderBlock(256, 128, 128)
-        self.dec3 = DecoderBlock(128, 64, 64)
+        self.dec4 = DecoderBlock(in_channels=16*f, skip_channels=f*8, out_channels=f*8)
+        self.dec3 = DecoderBlock(in_channels=8*f, skip_channels=f*4, out_channels=f*4)
+        self.dec2 = DecoderBlock(in_channels=4*f, skip_channels=f*2, out_channels=f*2)
+        self.dec1 = DecoderBlock(in_channels=2*f, skip_channels=f, out_channels=f)
 
-        # Output layer
-        self.final_conv = nn.Conv2d(64, out_channels, kernel_size=1)
+        self.outconv = nn.Conv2d(f, out_channels, kernel_size=1)
+        #self.softmax = nn.Softmax(dim=1)
+        self.sigmoid = nn.Sigmoid()
 
     def forward(self, x):
-        s1, p1 = self.enc1(x)
-        s2, p2 = self.enc2(p1)
-        s3, p3 = self.enc3(p2)
-        b1 = self.bottleneck(p3)
-        d1 = self.dec1(b1, s3)
-        d2 = self.dec2(d1, s2)
-        d3 = self.dec3(d2, s1)
+        # Encoder
+        # convolutes and pools, ei is pooled, ski is unpooled
+        sk1, e1 = self.enc1(x)  # in_ch -> f
+        sk2, e2 = self.enc2(e1) # f -> 2f
+        sk3, e3 = self.enc3(e2) # 2f -> 4f
+        sk4, e4 = self.enc4(e3) # 4f -> 8f
 
-        return torch.sigmoid(self.final_conv(d3))
+        b  = self.bottleneck(e4) # 8f -> 16f
+
+        # Decoder
+        # takes prev layer, upsamples, then concats with skip layer and convolutes
+        d4 = self.dec4(b, sk4)  # 16f -> 8f + 8f -> 8f
+        d3 = self.dec3(d4, sk3) # 8f -> 4f + 4f -> 4f
+        d2 = self.dec2(d3, sk2) # 4f -> 2f + 2f -> 2f
+        d1 = self.dec1(d2, sk1) # 2f -> f + f -> f
+
+        head = self.outconv(d1)
+        
+        return self.sigmoid(head)
