@@ -41,13 +41,30 @@ def get_mean_and_sd(img_paths):
 
     return mean, std
 
+# apo files that are excluded: both files of the 19 pairs with conflicting masks,
+# plus image_1015.tif (a copy of image_1014.tif). Only valid for the apo folders!
+APO_EXCLUDE = {
+    "image_0691.tif", "image_0693.tif", "image_0694.tif", "image_0695.tif", 
+    "image_0697.tif", "image_0698.tif", "image_0699.tif", "image_0700.tif", 
+    "image_0701.tif", "image_0702.tif", "image_0703.tif", "image_0704.tif", 
+    "image_0705.tif", "image_0706.tif", "image_0707.tif", "image_0708.tif", 
+    "image_0709.tif", "image_0710.tif", "image_0711.tif", "image_0906.tif", 
+    "image_0907.tif", "image_0909.tif", "image_0910.tif", "image_0911.tif", 
+    "image_0912.tif", "image_0913.tif", "image_0914.tif", "image_0915.tif", 
+    "image_0916.tif", "image_0917.tif", "image_0918.tif", "image_0919.tif", 
+    "image_0920.tif", "image_0921.tif", "image_0922.tif", "image_0923.tif", 
+    "image_0924.tif", "image_0925.tif", "image_1015.tif"
+}
 
-
-
-def get_images(path):
-    # returns sorted list of full image paths of .tifs in dir of given path
+def get_images(path, exclude=None):
+    # returns sorted list of full image paths of .tifs in dir of given path.
+    # For the apo image and mask folders, the files in APO_EXCLUDE are skipped
+    # automatically. Pass exclude=() to get every file.
+    if exclude is None:
+        folder_name = os.path.basename(os.path.normpath(path))
+        exclude = APO_EXCLUDE if folder_name.startswith("apo_") else ()
     image_files = [os.path.join(path, f) for f in \
-                   os.listdir(path) if f[-4:]==".tif"]
+                   os.listdir(path) if f[-4:] == ".tif" and f not in exclude]
     return sorted(image_files)
 
 
