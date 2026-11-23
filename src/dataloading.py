@@ -93,7 +93,7 @@ class cool_dataset_class(Dataset):
                         v2.RandomRotation(degrees=25),
                         v2.RandomResizedCrop(size=self.img_size),
                         v2.RandomHorizontalFlip(p=0.5),
-                        v2.ColorJitter(brightness=0.5, contrast=0.5)
+                        #v2.ColorJitter(brightness=0.5, contrast=0.5)
                     ])
 
         img = torch.from_numpy(cv2.resize(np.asarray(img), self.img_size)).unsqueeze(0)
