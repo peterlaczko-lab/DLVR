@@ -91,7 +91,7 @@ class Self_Att_UNet(nn.Module):
 
         # Self-attention on each skip connection
         #self.att1 = SelfAttentionBlock(f)
-        self.att2 = SelfAttentionBlock(2 * f)
+        #self.att2 = SelfAttentionBlock(2 * f)
         self.att3 = SelfAttentionBlock(4 * f)
         self.att4 = SelfAttentionBlock(8 * f)
 
@@ -119,7 +119,7 @@ class Self_Att_UNet(nn.Module):
         
         # Self-attention on the skips before they go to the decoder
         #sk1, _ = self.att1(sk1)
-        sk2, _ = self.att2(sk2)
+        #sk2, _ = self.att2(sk2)
         sk3, _ = self.att3(sk3)
         sk4, _ = self.att4(sk4)
 
