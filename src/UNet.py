@@ -54,22 +54,29 @@ class DecoderBlock(nn.Module):
         
         
 class UNet(nn.Module):
-    def __init__(self, in_channels, out_channels, n_filters=64):
+    def __init__(self, in_channels, out_channels, n_filters=64, dropout=False):
         super().__init__()
+        self.dropout = dropout
 
         f = n_filters
 
         # Encoder
         self.enc1 = EncoderBlock(in_channels=in_channels, out_channels=f)
+        self.drop1 = nn.Dropout(0.2)
         self.enc2 = EncoderBlock(in_channels=f, out_channels=2*f)
+        self.drop2 = nn.Dropout(0.2)
         self.enc3 = EncoderBlock(in_channels=2*f, out_channels=4*f)
+        self.drop3 = nn.Dropout(0.2)
         self.enc4 = EncoderBlock(in_channels=4*f, out_channels=8*f)
 
         self.bottleneck = ConvBlock(in_channels=8*f, out_channels=16*f)
 
         self.dec4 = DecoderBlock(in_channels=16*f, skip_channels=f*8, out_channels=f*8)
+        self.drop4 = nn.Dropout(0.2)
         self.dec3 = DecoderBlock(in_channels=8*f, skip_channels=f*4, out_channels=f*4)
+        self.drop5 = nn.Dropout(0.2)
         self.dec2 = DecoderBlock(in_channels=4*f, skip_channels=f*2, out_channels=f*2)
+        self.drop6 = nn.Dropout(0.2)
         self.dec1 = DecoderBlock(in_channels=2*f, skip_channels=f, out_channels=f)
 
         self.outconv = nn.Conv2d(f, out_channels, kernel_size=1)
@@ -78,20 +85,37 @@ class UNet(nn.Module):
 
     def forward(self, x):
         # Encoder
-        # convolutes and pools, ei is pooled, ski is unpooled
-        sk1, e1 = self.enc1(x)  # in_ch -> f
-        sk2, e2 = self.enc2(e1) # f -> 2f
-        sk3, e3 = self.enc3(e2) # 2f -> 4f
-        sk4, e4 = self.enc4(e3) # 4f -> 8f
+        if self.dropout:
+            # convolutes and pools, ei is pooled, ski is unpooled
+            sk1, e1 = self.enc1(x)  # in_ch -> f
+            sk2, e2 = self.enc2(self.drop1(e1)) # f -> 2f
+            sk3, e3 = self.enc3(self.drop2(e2)) # 2f -> 4f
+            sk4, e4 = self.enc4(self.drop3(e3)) # 4f -> 8f
 
-        b  = self.bottleneck(e4) # 8f -> 16f
+            b  = self.bottleneck(e4) # 8f -> 16f
 
-        # Decoder
-        # takes prev layer, upsamples, then concats with skip layer and convolutes
-        d4 = self.dec4(b, sk4)  # 16f -> 8f + 8f -> 8f
-        d3 = self.dec3(d4, sk3) # 8f -> 4f + 4f -> 4f
-        d2 = self.dec2(d3, sk2) # 4f -> 2f + 2f -> 2f
-        d1 = self.dec1(d2, sk1) # 2f -> f + f -> f
+            # Decoder
+            # takes prev layer, upsamples, then concats with skip layer and convolutes
+            d4 = self.dec4(b, sk4)  # 16f -> 8f + 8f -> 8f
+            d3 = self.dec3(self.drop4(d4), sk3) # 8f -> 4f + 4f -> 4f
+            d2 = self.dec2(self.drop5(d3), sk2) # 4f -> 2f + 2f -> 2f
+            d1 = self.dec1(self.drop6(d2), sk1) # 2f -> f + f -> f
+
+        else: # no dropout reg
+            # convolutes and pools, ei is pooled, ski is unpooled
+            sk1, e1 = self.enc1(x)  # in_ch -> f
+            sk2, e2 = self.enc2(e1) # f -> 2f
+            sk3, e3 = self.enc3(e2) # 2f -> 4f
+            sk4, e4 = self.enc4(e3) # 4f -> 8f
+            
+            b  = self.bottleneck(e4) # 8f -> 16f
+            
+            # Decoder
+            # takes prev layer, upsamples, then concats with skip layer and convolutes
+            d4 = self.dec4(b, sk4)  # 16f -> 8f + 8f -> 8f
+            d3 = self.dec3(d4, sk3) # 8f -> 4f + 4f -> 4f
+            d2 = self.dec2(d3, sk2) # 4f -> 2f + 2f -> 2f
+            d1 = self.dec1(d2, sk1) # 2f -> f + f -> f
 
         head = self.outconv(d1)
         
