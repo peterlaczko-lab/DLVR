@@ -70,8 +70,8 @@ def visualize_dataset_or_something(loader, n_samples):
     )
     for i in range(n_samples):
         img, msk = loader.dataset.__getitem__(i)
-        axs[i][0].imshow(img, cmap="gray")
-        axs[i][1].imshow(msk, cmap="gray")
+        axs[i][0].imshow(img[0], cmap="gray")
+        axs[i][1].imshow(msk[0], cmap="gray")
 
 
 
