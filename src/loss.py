@@ -50,9 +50,7 @@ class super_cool_loss_combo(nn.Module):
         #diceloss = self.diceloss(pred, target)
 
         # could add weight to these 
-        # could implement loss functions for matching physical params if we get them
-        # todo: return bce and dice separately to see them individually?
-
+        
         return bce + diceloss
 
     

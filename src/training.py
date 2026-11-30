@@ -109,7 +109,7 @@ def evaluate(model, loader):
             outputs = model(images)
             loss = loss_fc(outputs, masks)
             total_loss += float(loss.item()) * images.size(0) 
-            print(images.size(0), len(loader.dataset))
+            #print(images.size(0), len(loader.dataset))
             #print(f"loss: {loss.item()}, batchsize: {images.size(0)}, total_loss: {total_loss}")
     return total_loss / len(loader.dataset)
 
