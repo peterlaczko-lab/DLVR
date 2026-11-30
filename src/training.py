@@ -68,6 +68,10 @@ def get_metrics(model, loader):
     dice_score, iou_score, acc_score, f1_score, prec_score, rec_score, BCE_score, gen_dice, custom_score = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
     model.to(device)
     model.eval()
+
+    dice_score = iou_score = acc_score = f1_score = 0.0
+    prec_score = rec_score = BCE_score = gen_dice = custom_score = 0.0
+    
     with torch.no_grad():
         for images, masks in loader:
             images, masks = images.to(device), masks.to(device)
@@ -80,7 +84,7 @@ def get_metrics(model, loader):
             rec_score +=     rec_metric(outputs, masks)  *images.size(0)
             BCE_score +=     BCE_metric(outputs, masks)  *images.size(0)
             gen_dice  +=     gen_dice_metric(outputs, masks) *images.size(0)
-            custom_score +=  custom_metric(outputs, masks)   *images.size(0)
+            custom_score +=  custom_metric(outputs, masks).sum()
             #haus_score =    haus_metric(outputs, masks)     *images.size(0)
 
     return {"dice":         dice_score.to("cpu") / len(loader.dataset),
