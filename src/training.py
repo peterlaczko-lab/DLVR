@@ -65,7 +65,7 @@ def get_metrics(model, loader):
     BCE_metric = BCELoss().to(device)
     #haus_metric = HausdorffDistance(num_classes=2).to(device)
 
-    
+    dice_score, iou_score, acc_score, f1_score, prec_score, rec_score, BCE_score, gen_dice, custom_score = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
     model.to(device)
     model.eval()
 
@@ -76,6 +76,7 @@ def get_metrics(model, loader):
         for images, masks in loader:
             images, masks = images.to(device), masks.to(device)
             outputs = model(images)
+<<<<<<< HEAD
             dice_score +=    dice_metric(outputs, masks)  *images.size(0)
             iou_score  +=     iou_metric(outputs, masks)  *images.size(0)
             acc_score  +=     acc_metric(outputs, masks)  *images.size(0)
@@ -87,6 +88,17 @@ def get_metrics(model, loader):
             gen_dice=gen_dice_metric(outputs, masks)
             # my custom dice...
             custom_score +=  custom_metric(outputs, masks).sum()
+=======
+            dice_score +=    dice_metric(outputs, masks) *images.size(0)
+            iou_score +=     iou_metric(outputs, masks)  *images.size(0)
+            acc_score +=     acc_metric(outputs, masks)  *images.size(0)
+            f1_score +=      F1_metric(outputs, masks)   *images.size(0)
+            prec_score +=    prec_metric(outputs, masks) *images.size(0)
+            rec_score +=     rec_metric(outputs, masks)  *images.size(0)
+            BCE_score +=     BCE_metric(outputs, masks)  *images.size(0)
+            gen_dice  +=     gen_dice_metric(outputs, masks) *images.size(0)
+            custom_score +=  custom_metric(outputs, masks)   *images.size(0)
+>>>>>>> fbb8c0571774cbc0d0b0740eb35a2582881dad16
             #haus_score =    haus_metric(outputs, masks)     *images.size(0)
 
 
@@ -117,6 +129,7 @@ def evaluate(model, loader):
             outputs = model(images)
             loss = loss_fc(outputs, masks)
             total_loss += float(loss.item()) * images.size(0) 
+            print(images.size(0), len(loader.dataset))
             #print(f"loss: {loss.item()}, batchsize: {images.size(0)}, total_loss: {total_loss}")
     return total_loss / len(loader.dataset)
 
