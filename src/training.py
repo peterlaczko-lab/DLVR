@@ -68,21 +68,25 @@ def get_metrics(model, loader):
     
     model.to(device)
     model.eval()
+
+    dice_score = iou_score = acc_score = f1_score = 0.0
+    prec_score = rec_score = BCE_score = gen_dice = custom_score = 0.0
+    
     with torch.no_grad():
         for images, masks in loader:
             images, masks = images.to(device), masks.to(device)
             outputs = model(images)
-            dice_score =    dice_metric(outputs, masks) *images.size(0)
-            iou_score =     iou_metric(outputs, masks)  *images.size(0)
-            acc_score =     acc_metric(outputs, masks)  *images.size(0)
-            f1_score =      F1_metric(outputs, masks)   *images.size(0)
-            prec_score =    prec_metric(outputs, masks) *images.size(0)
-            rec_score =     rec_metric(outputs, masks)  *images.size(0)
-            BCE_score =     BCE_metric(outputs, masks)  *images.size(0)
+            dice_score +=    dice_metric(outputs, masks)  *images.size(0)
+            iou_score  +=     iou_metric(outputs, masks)  *images.size(0)
+            acc_score  +=     acc_metric(outputs, masks)  *images.size(0)
+            f1_score   +=      F1_metric(outputs, masks)  *images.size(0)
+            prec_score +=    prec_metric(outputs, masks)  *images.size(0)
+            rec_score  +=     rec_metric(outputs, masks)  *images.size(0)
+            BCE_score  +=     BCE_metric(outputs, masks)  *images.size(0)
 
             gen_dice=gen_dice_metric(outputs, masks)
             # my custom dice...
-            custom_score =  custom_metric(outputs, masks)   *images.size(0)
+            custom_score +=  custom_metric(outputs, masks).sum()
             #haus_score =    haus_metric(outputs, masks)     *images.size(0)
 
 
