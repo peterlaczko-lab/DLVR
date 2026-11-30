@@ -51,7 +51,7 @@ class DecoderBlock(nn.Module):
         return dec
         
 class SelfAttentionBlock(nn.Module):
-  def __init__(self, in_dim):
+    def __init__(self, in_dim):
       super().__init__()
       self.chanel_in = in_dim
 
@@ -60,15 +60,15 @@ class SelfAttentionBlock(nn.Module):
       self.value_conv = nn.Conv2d(in_channels = in_dim, out_channels = in_dim, kernel_size = 1)
 
       self.gamma = nn.Parameter(torch.zeros(1))
-
-def forward(self, x):
-    B, C, H, W = x.size()
-    q = self.query_conv(x).flatten(2).transpose(1, 2).unsqueeze(1)  # B,1,N,C/8
-    k = self.key_conv(x).flatten(2).transpose(1, 2).unsqueeze(1)
-    v = self.value_conv(x).flatten(2).transpose(1, 2).unsqueeze(1)  # B,1,N,C
-    out = F.scaled_dot_product_attention(q, k, v, scale=1.0)        # scale=1.0 matches your original
-    out = out.squeeze(1).transpose(1, 2).reshape(B, C, H, W)
-    return self.gamma * out + x, None
+      
+    def forward(self, x):
+        B, C, H, W = x.size()
+        q = self.query_conv(x).flatten(2).transpose(1, 2).unsqueeze(1)  # B,1,N,C/8
+        k = self.key_conv(x).flatten(2).transpose(1, 2).unsqueeze(1)
+        v = self.value_conv(x).flatten(2).transpose(1, 2).unsqueeze(1)  # B,1,N,C
+        out = F.scaled_dot_product_attention(q, k, v, scale=1.0)        # scale=1.0 matches your original
+        out = out.squeeze(1).transpose(1, 2).reshape(B, C, H, W)
+        return self.gamma * out + x, None
 
 
         
