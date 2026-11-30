@@ -76,19 +76,6 @@ def get_metrics(model, loader):
         for images, masks in loader:
             images, masks = images.to(device), masks.to(device)
             outputs = model(images)
-<<<<<<< HEAD
-            dice_score +=    dice_metric(outputs, masks)  *images.size(0)
-            iou_score  +=     iou_metric(outputs, masks)  *images.size(0)
-            acc_score  +=     acc_metric(outputs, masks)  *images.size(0)
-            f1_score   +=      F1_metric(outputs, masks)  *images.size(0)
-            prec_score +=    prec_metric(outputs, masks)  *images.size(0)
-            rec_score  +=     rec_metric(outputs, masks)  *images.size(0)
-            BCE_score  +=     BCE_metric(outputs, masks)  *images.size(0)
-
-            gen_dice=gen_dice_metric(outputs, masks)
-            # my custom dice...
-            custom_score +=  custom_metric(outputs, masks).sum()
-=======
             dice_score +=    dice_metric(outputs, masks) *images.size(0)
             iou_score +=     iou_metric(outputs, masks)  *images.size(0)
             acc_score +=     acc_metric(outputs, masks)  *images.size(0)
@@ -97,11 +84,8 @@ def get_metrics(model, loader):
             rec_score +=     rec_metric(outputs, masks)  *images.size(0)
             BCE_score +=     BCE_metric(outputs, masks)  *images.size(0)
             gen_dice  +=     gen_dice_metric(outputs, masks) *images.size(0)
-            custom_score +=  custom_metric(outputs, masks)   *images.size(0)
->>>>>>> fbb8c0571774cbc0d0b0740eb35a2582881dad16
+            custom_score +=  custom_metric(outputs, masks).sum()
             #haus_score =    haus_metric(outputs, masks)     *images.size(0)
-
-
 
     return {"dice":         dice_score.to("cpu") / len(loader.dataset),
             "gen_dice":     gen_dice.to("cpu") / len(loader.dataset),
