@@ -91,7 +91,7 @@ class cool_dataset_class(Dataset):
         norm = transforms.Normalize(mean=MEAN, std=STD)
         transform = v2.Compose([
                         v2.RandomRotation(degrees=25),
-                        v2.RandomResizedCrop(size=self.img_size),
+                        #v2.RandomResizedCrop(size=self.img_size),
                         v2.RandomHorizontalFlip(p=0.5),
                         #v2.ColorJitter(brightness=0.5, contrast=0.5)
                     ])
