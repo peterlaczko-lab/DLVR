@@ -38,11 +38,12 @@ class AttentionGate(nn.Module):
         )
 
     def forward(self, g, s):
-        g1 = self.Wg(g)       # Decoder features
-        s1 = self.Ws(s)       # Skip connection features
-        out = relu(g1 + s1)   # Merge signals
-        psi = self.psi(out)   # Attention map (0 to 1)
-        return s * psi        # Filtered skip
+        g1 = self.Wg(g)       
+        s1 = self.Ws(s)       
+        out = relu(g1 + s1)   
+        psi = self.psi(out)   
+        self.last_alpha = psi.detach() #for alpha viewing
+        return s * psi        
 
 class EncoderBlock(nn.Module):
     def __init__(self, in_channels, out_channels):
@@ -51,11 +52,11 @@ class EncoderBlock(nn.Module):
         self.pool = nn.MaxPool2d(kernel_size=2, stride=2)
     
     def forward(self, x):
-            skip = self.conv(x)   # Before pooling - for skip connection
-            down = self.pool(skip) # After pooling - goes deeper
+            skip = self.conv(x)
+            down = self.pool(skip)
             return skip, down
 
-class DecoderBlock(nn.Module):
+class AG_DecoderBlock(nn.Module):
     def __init__(self, in_channels, skip_channels, out_channels):
         super().__init__()
         self.att = AttentionGate(in_channels, skip_channels, out_channels)
@@ -67,7 +68,19 @@ class DecoderBlock(nn.Module):
         x = torch.cat([x, skip], dim=1) # Merge
         return self.conv(x)
 
-        
+class DecoderBlock(nn.Module):
+    def __init__(self, in_channels, skip_channels, out_channels):
+        super().__init__()
+        self.ups = nn.ConvTranspose2d(in_channels, out_channels, 
+                                      kernel_size=2, stride=2)
+        self.conv = ConvBlock(in_channels=out_channels+skip_channels, 
+                              out_channels=out_channels)
+
+    def forward(self, x, y):
+        up = self.ups(x) # upsample
+        z = torch.cat([up, y], dim=1) # concat with skip layer
+        dec = self.conv(z) # convolution
+        return dec        
         
 class Att_Gate_UNet(nn.Module):
     def __init__(self, in_channels, out_channels, n_filters=64):
@@ -83,10 +96,10 @@ class Att_Gate_UNet(nn.Module):
 
         self.bottleneck = ConvBlock(in_channels=8*f, out_channels=16*f)
 
-        self.dec4 = DecoderBlock(in_channels=16*f, skip_channels=f*8, out_channels=f*8)
-        self.dec3 = DecoderBlock(in_channels=8*f, skip_channels=f*4, out_channels=f*4)
-        self.dec2 = DecoderBlock(in_channels=4*f, skip_channels=f*2, out_channels=f*2)
-        self.dec1 = DecoderBlock(in_channels=2*f, skip_channels=f, out_channels=f)
+        self.dec4 = AG_DecoderBlock(in_channels=16*f, skip_channels=f*8, out_channels=f*8)
+        self.dec3 = AG_DecoderBlock(in_channels=8*f, skip_channels=f*4, out_channels=f*4)
+        self.dec2 = AG_DecoderBlock(in_channels=4*f, skip_channels=f*2, out_channels=f*2)
+        self.dec1 = AG_DecoderBlock(in_channels=2*f, skip_channels=f, out_channels=f)
 
         self.outconv = nn.Conv2d(f, out_channels, kernel_size=1)
         #self.softmax = nn.Softmax(dim=1)
