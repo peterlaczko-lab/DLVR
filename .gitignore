@@ -3,3 +3,5 @@ __pycache__
 .vscode
 .venv
 data
+model_checkpoints
+imgs
